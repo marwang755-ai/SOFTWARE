@@ -1,0 +1,1091 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tazkara Match Booking</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky top bar + one working area. Night-match palette: floodlit pitch greens on ink, gold for action. Dark by choice. */
+:root{
+  --bg:#0a1110; --surface:#111c19; --surface2:#172622; --line:#263a33; --fg:#eaf2ee; --muted:#93a9a0;
+  --gold:#f4b43a; --gold-ink:#241800; --pitch:#25a05a; --danger:#ef5a4c; --ok:#3ecf8e; --sky:#5bb8ff;
+  --c-vip:#f4b43a; --c-1:#3aa0ff; --c-2:#a67cf5; --c-3:#ff8a5b;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow','Segoe UI',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:auto}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.02;text-transform:uppercase}
+h2{font-size:26px;text-transform:uppercase}
+h3{font-size:19px}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.wrap{max-width:1240px;margin:0 auto}
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding-inline:max(16px,env(safe-area-inset-left,0px))}
+.bar .wrap{display:flex;align-items:center;gap:18px;min-height:58px;flex-wrap:wrap;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.brand svg{width:30px;height:30px}
+.brand small{display:block;font:500 10px/1 var(--body);letter-spacing:.14em;color:var(--muted)}
+nav{display:flex;gap:2px;flex-wrap:wrap;flex:1;min-width:0}
+nav button{background:none;border:0;padding:8px 12px;border-radius:6px;color:var(--muted);font-weight:500;cursor:pointer;white-space:nowrap}
+nav button:hover{color:var(--fg);background:var(--surface)}
+nav button[aria-current=page]{color:var(--gold);background:var(--surface)}
+.who{display:flex;align-items:center;gap:10px;font-size:13px}
+.who .role{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--surface2);color:var(--gold)}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface2);padding:9px 16px;border-radius:6px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--muted)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.gold:hover{background:#ffc455}
+.btn.danger{border-color:color-mix(in srgb,var(--danger) 60%,var(--line));color:var(--danger)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%;min-width:0}
+input:focus,select:focus{border-color:var(--gold);outline:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>.field{flex:1 1 150px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.pill{display:inline-block;font:600 11px var(--body);letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.warn{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+.pill.bad{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+.pill.info{background:color-mix(in srgb,var(--sky) 18%,transparent);color:var(--sky)}
+main{padding-block:28px 80px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-head p{color:var(--muted);max-width:60ch;margin-top:6px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tablewrap{overflow-x:auto}
+/* crest */
+.crest{width:44px;height:44px;flex:none}
+.crest.lg{width:72px;height:72px}
+/* auth */
+.auth{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:stretch;min-height:520px}
+.hero{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 120%,#1a5a38 0%,#0d2a1e 45%,#08120f 100%);border:1px solid var(--line);padding:34px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;min-height:340px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 38%,#08120f 82%);z-index:0}
+.hero>*:not(canvas){position:relative;z-index:1}
+.tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:10px 14px;color:var(--muted);font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--fg);border-color:var(--gold)}
+.demo{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* teams */
+.team{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left;position:relative;transition:border-color .15s,background .15s}
+.team:hover{border-color:var(--muted)}
+.team[aria-pressed=true]{border-color:var(--gold);background:var(--surface2)}
+.team b{font-family:var(--display);font-size:20px;text-transform:uppercase;display:block;line-height:1.1}
+.team span{font-size:12px;color:var(--muted)}
+.team .tick{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;flex:none}
+.team[aria-pressed=true] .tick{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+/* match card */
+.match{display:flex;flex-direction:column;gap:14px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.match .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center}
+.match .vs div{display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--display);font-weight:700;font-size:20px;text-transform:uppercase;line-height:1.05}
+.match .vs em{font:600 12px var(--body);color:var(--muted);font-style:normal;letter-spacing:.1em}
+.match .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.match .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.price{font-family:var(--display);font-size:22px;font-weight:700}
+.price small{font:500 12px var(--body);color:var(--muted)}
+/* seat picker */
+.picker{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.stage{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#06100d;aspect-ratio:16/10;touch-action:none}
+.stage canvas.main{width:100%;height:100%;display:block;cursor:grab}
+.stage canvas.main.dragging{cursor:grabbing}
+.stage .hud{position:absolute;display:flex;gap:6px;flex-wrap:wrap}
+.hud.tl{top:10px;left:10px;max-width:calc(100% - 20px)}
+.hud.br{bottom:10px;right:10px}
+.hud.bl{bottom:10px;left:10px;pointer-events:none}
+.chip{background:color-mix(in srgb,#06100d 82%,transparent);border:1px solid var(--line);color:var(--fg);padding:6px 11px;border-radius:99px;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px)}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed=true]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.tip{position:absolute;pointer-events:none;background:#06100d;border:1px solid var(--gold);padding:8px 11px;border-radius:8px;font-size:13px;line-height:1.35;white-space:nowrap;z-index:3;transform:translate(-50%,-120%)}
+.tip b{font-family:var(--display);font-size:16px;text-transform:uppercase;display:block}
+.preview{position:absolute;right:10px;top:10px;width:232px;border:1px solid var(--gold);border-radius:8px;overflow:hidden;background:#06100d;box-shadow:0 8px 30px #0008}
+.preview canvas{width:100%;display:block}
+.preview small{display:block;padding:5px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:4px}
+.pad button{border-radius:8px;border:1px solid var(--line);background:color-mix(in srgb,#06100d 85%,transparent);cursor:pointer;font-size:16px;color:var(--fg)}
+.pad button:hover{border-color:var(--gold)}
+.pad .u{grid-column:2}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.legend{display:flex;flex-direction:column;gap:8px}
+.legend .cat{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.legend i{width:14px;height:14px;border-radius:3px;display:block}
+.legend .cat small{color:var(--muted);display:block;font-size:12px}
+.keys{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.keys span{display:flex;gap:6px;align-items:center}
+.keys i{width:11px;height:11px;border-radius:3px;display:block}
+.sel{display:flex;flex-direction:column;gap:8px}
+.sel .s{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font-size:14px}
+.sel .s b{display:block;font-family:var(--display);font-size:17px;text-transform:uppercase;line-height:1.1}
+.sel .s small{color:var(--muted)}
+.timer{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:8px;background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid color-mix(in srgb,var(--gold) 50%,transparent)}
+.timer .t{font:500 26px var(--mono);color:var(--gold)}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+.total b{font-family:var(--display);font-size:28px}
+/* tickets */
+.ticket{display:grid;grid-template-columns:1fr auto;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.ticket .main{padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.ticket .stub{padding:14px;border-left:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface2);justify-content:center}
+.ticket .stub canvas{width:104px;height:104px;border-radius:6px;background:#fff}
+.ticket.used,.ticket.cancelled{opacity:.6}
+.tl{display:flex;flex-wrap:wrap;gap:6px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.kv small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kv b{font-weight:600}
+/* gate */
+.scanbox{position:relative;aspect-ratio:4/3;border-radius:12px;border:1px solid var(--line);background:#06100d;overflow:hidden;display:grid;place-items:center}
+.scanbox::after{content:"";position:absolute;left:12%;right:12%;height:2px;background:var(--gold);box-shadow:0 0 18px var(--gold);animation:scan 2.2s ease-in-out infinite alternate}
+@keyframes scan{from{top:18%}to{top:82%}}
+.result{border-radius:12px;padding:22px;text-align:center;border:1px solid var(--line)}
+.result h2{font-size:54px;line-height:1}
+.result.ok{background:color-mix(in srgb,var(--ok) 16%,var(--surface));border-color:var(--ok);color:var(--ok)}
+.result.bad{background:color-mix(in srgb,var(--danger) 16%,var(--surface));border-color:var(--danger);color:var(--danger)}
+.result.warn{background:color-mix(in srgb,var(--gold) 16%,var(--surface));border-color:var(--gold);color:var(--gold)}
+/* toast + modal */
+#toasts{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:90;max-width:min(380px,calc(100vw - 32px))}
+.toast{background:var(--surface2);border:1px solid var(--line);border-left:4px solid var(--sky);padding:11px 14px;border-radius:8px;box-shadow:0 10px 30px #0009;animation:in .2s ease-out}
+.toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--danger)}.toast.warn{border-left-color:var(--gold)}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+.scrim{position:fixed;inset:0;background:#000a;z-index:80;display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.steps{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.steps span{font:600 12px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:99px;background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.steps span.on{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.steps span.done{color:var(--ok)}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.notes{position:absolute;right:0;top:calc(100% + 8px);width:min(360px,92vw);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;z-index:70;max-height:60vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.notes .n{padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--surface2)}
+@media (max-width:960px){.picker{grid-template-columns:1fr}.auth{grid-template-columns:1fr}.preview{width:150px}}
+@media (max-width:700px){.stage{aspect-ratio:auto;height:min(64vh,440px)}.picker>*{min-width:0}nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto}.bar .wrap{gap:8px 12px}.who{margin-left:auto}.preview{width:128px}.hud.bl{display:none}}
+@media (max-width:560px){.ticket{grid-template-columns:1fr}.ticket .stub{border-left:0;border-top:2px dashed var(--line);flex-direction:row}.pad{display:none}.who span.nm{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="bar"><div class="wrap">
+  <button class="brand" id="brand" aria-label="Tazkara home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="7" width="28" height="18" rx="4" fill="#f4b43a"/><circle cx="2" cy="16" r="3.4" fill="#0a1110"/><circle cx="30" cy="16" r="3.4" fill="#0a1110"/><path d="M16 11l2 4h-4z M11.5 18l4.5-1.6 4.5 1.6" fill="none" stroke="#241800" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    <span>Tazkara<small>EGYPTIAN PREMIER LEAGUE</small></span>
+  </button>
+  <nav id="nav" aria-label="Main"></nav>
+  <div class="who" id="who" style="position:relative"></div>
+</div></div>
+<main class="wrap" id="app"></main>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal"></div>
+<script>
+/* ===== DATA & STATE ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash01(str){ let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }
+const simpleHash = s => 'h' + Math.floor(hash01('salt:' + s) * 1e9).toString(36);
+const money = n => 'EGP ' + Number(n).toLocaleString('en-US');
+const DAY = 86400000, HOUR = 3600000;
+const fmtDate = t => new Date(t).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
+const fmtTime = t => new Date(t).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+const fmtDT = t => fmtDate(t) + ' · ' + fmtTime(t);
+
+const TEAMS = [
+  {id:'ahly',     name:'Al Ahly',            short:'AHL', city:'Cairo',      c1:'#d3202f', c2:'#ffffff', home:'cairo'},
+  {id:'zamalek',  name:'Zamalek',            short:'ZAM', city:'Cairo',      c1:'#f4f4f4', c2:'#c8102e', home:'cairo'},
+  {id:'pyramids', name:'Pyramids FC',        short:'PYR', city:'Cairo',      c1:'#5bb8e8', c2:'#0d2f55', home:'cairo'},
+  {id:'masry',    name:'Al Masry',           short:'MSR', city:'Port Said',  c1:'#1c9a4b', c2:'#111111', home:'portsaid'},
+  {id:'ismaily',  name:'Ismaily',            short:'ISM', city:'Ismailia',   c1:'#f6c500', c2:'#1b3a8f', home:'ismailia'},
+  {id:'ittihad',  name:'Al Ittihad',         short:'ITT', city:'Alexandria', c1:'#0f8a43', c2:'#ffffff', home:'borg'},
+  {id:'smouha',   name:'Smouha',             short:'SMO', city:'Alexandria', c1:'#2f4fa8', c2:'#e6c66a', home:'borg'},
+  {id:'enppi',    name:'ENPPI',              short:'ENP', city:'Cairo',      c1:'#1e5fa8', c2:'#f28c28', home:'cairo'},
+  {id:'ceramica', name:'Ceramica Cleopatra', short:'CER', city:'Cairo',      c1:'#e8731d', c2:'#14305e', home:'cairo'},
+  {id:'future',   name:'Future FC',          short:'FUT', city:'Cairo',      c1:'#1aa3b5', c2:'#ffffff', home:'cairo'},
+  {id:'zed',      name:'Zed FC',             short:'ZED', city:'Cairo',      c1:'#7a3fb0', c2:'#ffffff', home:'cairo'},
+  {id:'mokawloon',name:'Al Mokawloon',       short:'MOK', city:'Cairo',      c1:'#f58220', c2:'#1b1b1b', home:'cairo'}
+];
+const TEAM = Object.fromEntries(TEAMS.map(t => [t.id, t]));
+const STADIUMS = [
+  {id:'cairo',    name:'Cairo International Stadium', city:'Cairo'},
+  {id:'borg',     name:'Borg El Arab Stadium',        city:'Alexandria'},
+  {id:'portsaid', name:'Port Said Stadium',           city:'Port Said'},
+  {id:'ismailia', name:'Ismailia Stadium',            city:'Ismailia'}
+];
+const STADIUM = Object.fromEntries(STADIUMS.map(s => [s.id, s]));
+const CATS = [
+  {id:0, name:'VIP',        color:'#f4b43a', note:'Main Stand, centre, closest rows'},
+  {id:1, name:'Category 1', color:'#3aa0ff', note:'Side stands, best sight lines'},
+  {id:2, name:'Category 2', color:'#a67cf5', note:'Behind the goals and upper sides'},
+  {id:3, name:'Category 3', color:'#ff8a5b', note:'Upper tier behind the goals'}
+];
+const MAX_TICKETS = 4, HOLD_MS = 10 * 60 * 1000, CANCEL_BEFORE_MS = 48 * HOUR;
+
+function crest(t, cls = 'crest'){
+  const id = 'g' + t.id + Math.floor(Math.random() * 1e6);
+  return `<svg class="${cls}" viewBox="0 0 48 56" role="img" aria-label="${esc(t.name)} crest"><defs><clipPath id="${id}"><path d="M4 4h40v26c0 12-9 19-20 23C13 49 4 42 4 30z"/></clipPath></defs>
+  <path d="M4 4h40v26c0 12-9 19-20 23C13 49 4 42 4 30z" fill="${t.c1}"/>
+  <g clip-path="url(#${id})"><rect x="0" y="0" width="48" height="13" fill="${t.c2}" opacity=".95"/><path d="M-4 40L52 14v8L-4 48z" fill="${t.c2}" opacity=".28"/></g>
+  <path d="M4 4h40v26c0 12-9 19-20 23C13 49 4 42 4 30z" fill="none" stroke="#0007" stroke-width="1.6"/>
+  <text x="24" y="39" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="17" fill="${lum(t.c1) > .55 ? '#101010' : '#fff'}">${t.short}</text></svg>`;
+}
+function lum(hex){ const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
+
+/* ---------- state ---------- */
+const KEY = 'tazkara.v2';
+let S = null;
+function freshState(){
+  const now = new Date(); now.setMinutes(0, 0, 0);
+  const at = (d, h) => { const t = new Date(now); t.setHours(h, 0, 0, 0); return t.getTime() + d * DAY; };
+  return {
+    seq: 1050,
+    users: [
+      {id:'u1', name:'Omar Hassan',  email:'fan@demo.eg',   phone:'01012345678', pass:simpleHash('demo1234'), role:'fan',   status:'active', teams:['ahly','pyramids']},
+      {id:'u2', name:'Mariam Adel',  email:'mariam@demo.eg',phone:'01199887766', pass:simpleHash('demo1234'), role:'fan',   status:'active', teams:['zamalek']},
+      {id:'u3', name:'Karim Fouad',  email:'karim@demo.eg', phone:'01234567890', pass:simpleHash('demo1234'), role:'fan',   status:'blocked',teams:[]},
+      {id:'u4', name:'Admin Nour',   email:'admin@demo.eg', phone:'', pass:simpleHash('demo1234'), role:'admin', status:'active', teams:[]},
+      {id:'u5', name:'Gate Staff Hany', email:'gate@demo.eg', phone:'', pass:simpleHash('demo1234'), role:'gate', status:'active', teams:[]}
+    ],
+    matches: [
+      {id:'m1', home:'ahly',     away:'zamalek',  stadium:'cairo',    kick:at(6,21),  mult:1.6, heat:.82, status:'active'},
+      {id:'m2', home:'pyramids', away:'masry',    stadium:'cairo',    kick:at(1,20),  mult:1.0, heat:.45, status:'active'},
+      {id:'m3', home:'ismaily',  away:'ittihad',  stadium:'ismailia', kick:at(4,19),  mult:1.0, heat:.40, status:'active'},
+      {id:'m4', home:'zamalek',  away:'smouha',   stadium:'cairo',    kick:at(8,20),  mult:1.2, heat:.55, status:'active'},
+      {id:'m5', home:'enppi',    away:'ahly',     stadium:'cairo',    kick:at(10,18), mult:1.2, heat:.60, status:'active'},
+      {id:'m6', home:'future',   away:'pyramids', stadium:'cairo',    kick:at(5,17),  mult:.9,  heat:.30, status:'active'},
+      {id:'m7', home:'masry',    away:'ismaily',  stadium:'portsaid', kick:at(12,19), mult:1.0, heat:.50, status:'active'},
+      {id:'m8', home:'zed',      away:'ceramica', stadium:'cairo',    kick:at(7,16),  mult:.8,  heat:.25, status:'active'},
+      {id:'m9', home:'ahly',     away:'pyramids', stadium:'cairo',    kick:at(14,21), mult:1.5, heat:1.0, status:'active', soldOut:true},
+      {id:'m10',home:'ittihad',  away:'smouha',   stadium:'borg',     kick:at(16,20), mult:1.1, heat:.50, status:'active'}
+    ],
+    basePrices: Object.fromEntries(STADIUMS.map(s => [s.id, [900, 550, 300, 150]])),
+    catOpen: {},           // matchId -> {0:bool..}
+    releasedSeats: {},     // matchId -> [seatId] freed by cancellation
+    bookings: [], refunds: [], waitlist: [], scans: [], notes: [],
+    session: null
+  };
+}
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); return; } } catch(e){}
+  S = freshState();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function resetAll(){ try { localStorage.removeItem(KEY); } catch(e){} S = freshState(); seedBookings(); save(); }
+const me = () => S.users.find(u => u.id === S.session);
+const nextId = p => p + (++S.seq);
+const matchById = id => S.matches.find(m => m.id === id);
+const userById = id => S.users.find(u => u.id === id);
+function catPrice(match, cat){ return Math.round(S.basePrices[match.stadium][cat] * match.mult / 10) * 10; }
+function notify(userId, channel, text){ S.notes.unshift({id:nextId('n'), userId, channel, text, at:Date.now(), seen:false}); }
+
+/* ---------- seat availability (REQ-1, REQ-3) ---------- */
+function activeHold(b){ return b.status === 'held' && b.holdExpires > Date.now(); }
+function expireHolds(){
+  let changed = false;
+  S.bookings.forEach(b => { if (b.status === 'held' && b.holdExpires <= Date.now()){ b.status = 'expired'; changed = true; notify(b.userId, 'Email', `Your seat hold for ${matchTitle(matchById(b.matchId))} expired. The seats were released.`); } });
+  if (changed) save();
+  return changed;
+}
+function takenMap(matchId){
+  const m = new Map();
+  S.bookings.forEach(b => { if (b.matchId !== matchId) return;
+    if (b.status === 'confirmed' || b.status === 'cancel_requested') b.seats.forEach(s => m.set(s, {kind:'sold', b}));
+    else if (activeHold(b)) b.seats.forEach(s => m.set(s, {kind:'hold', b})); });
+  return m;
+}
+function baseStatus(match, seat){
+  if ((S.releasedSeats[match.id] || []).includes(seat.id)) return 'free';
+  const r = hash01(match.id + seat.id);
+  if (r < match.heat) return 'sold';
+  if (r < match.heat + .035) return 'hold';
+  return 'free';
+}
+function seatState(match, seat, taken){
+  if (S.catOpen[match.id] && S.catOpen[match.id][seat.cat] === false) return {kind:'closed'};
+  const t = taken.get(seat.id);
+  if (t) return t.b.userId === S.session && t.kind === 'hold' ? {kind:'mine', b:t.b} : {kind: t.kind === 'sold' ? 'sold' : 'hold', b:t.b};
+  return {kind: baseStatus(match, seat)};
+}
+const matchTitle = m => `${TEAM[m.home].name} vs ${TEAM[m.away].name}`;
+
+/* ---------- seeded demo bookings (need the seat model) ---------- */
+function seedBookings(){
+  const model = getStadium();
+  const pick = (cat, n, skip) => model.seats.filter(s => s.cat === cat && hash01('seed' + s.id) > .6).slice(skip, skip + n).map(s => s.id);
+  const mk = (userId, matchId, seats, status, extra = {}) => {
+    const m = matchById(matchId); const id = 'BK-' + (++S.seq);
+    const total = seats.reduce((a, sid) => a + catPrice(m, model.byId[sid].cat), 0);
+    const b = {id, userId, matchId, seats, status, total, createdAt:Date.now() - 2 * DAY, holdExpires:0,
+      payment:{method:'card', ref:'GW-' + Math.floor(hash01(id) * 1e8), paidAt:Date.now() - 2 * DAY, last4:'4242'}, tickets:[], ...extra};
+    b.tickets = seats.map((sid, i) => ({id:id + '-T' + (i + 1), code:'TZK-' + Math.floor(hash01(id + i) * 1e9).toString(36).toUpperCase().padStart(6, '0') + '-' + (i + 1), seatId:sid, status:'valid'}));
+    S.bookings.push(b); return b;
+  };
+  mk('u1', 'm3', pick(1, 2, 3), 'confirmed');
+  mk('u1', 'm2', pick(2, 1, 5), 'confirmed');         // kickoff inside 48h: cancel is refused
+  const b3 = mk('u2', 'm4', pick(1, 2, 12), 'cancel_requested');
+  S.refunds.push({id:nextId('RF-'), bookingId:b3.id, userId:'u2', amount:b3.total, status:'pending', requestedAt:Date.now() - 3 * HOUR, reviewer:null, decisionAt:null});
+  notify('u1', 'Email', 'Booking confirmation for Ismaily vs Al Ittihad. Your QR tickets are in My Tickets.');
+  notify('u1', 'SMS', 'Reminder: Pyramids FC vs Al Masry kicks off soon. Gates open 2 hours before.');
+}
+/* ===== 3D STADIUM MODEL + RENDERER (pure canvas, no library) ===== */
+const PX = 52.5, PZ = 34;                       // half pitch size in metres
+const TIERS = [
+  {name:'Lower', code:'L', rows:12, d0:8,  dd:1.05, y0:.8,   dy:.62},
+  {name:'Upper', code:'U', rows:10, d0:25, dd:1.10, y0:12.5, dy:.86}
+];
+function ringPoint(s, hw, hl, rc){
+  const a = hl - rc, b = hw - rc, q = rc * Math.PI / 2;
+  const L = [a, q, 2*b, q, 2*a, q, 2*b, q, a]; let i = 0;
+  while (i < 8 && s > L[i]){ s -= L[i]; i++; }
+  const th = s / rc;
+  switch (i){
+    case 0: return {x:hw, z:s, nx:1, nz:0};
+    case 1: return {x:b + rc*Math.cos(th), z:a + rc*Math.sin(th), nx:Math.cos(th), nz:Math.sin(th)};
+    case 2: return {x:b - s, z:hl, nx:0, nz:1};
+    case 3: { const t = Math.PI/2 + th; return {x:-b + rc*Math.cos(t), z:a + rc*Math.sin(t), nx:Math.cos(t), nz:Math.sin(t)}; }
+    case 4: return {x:-hw, z:a - s, nx:-1, nz:0};
+    case 5: { const t = Math.PI + th; return {x:-b + rc*Math.cos(t), z:-a + rc*Math.sin(t), nx:Math.cos(t), nz:Math.sin(t)}; }
+    case 6: return {x:-b + s, z:-hl, nx:0, nz:-1};
+    case 7: { const t = 1.5*Math.PI + th; return {x:b + rc*Math.cos(t), z:-a + rc*Math.sin(t), nx:Math.cos(t), nz:Math.sin(t)}; }
+    default: return {x:hw, z:-a + s, nx:1, nz:0};
+  }
+}
+const ringLen = (hw, hl, rc) => 4*(hw - rc) + 4*(hl - rc) + 2*Math.PI*rc;
+const ringDims = d => ({hw:PX + d, hl:PZ + d, rc:10 + d*.55});
+
+let _stad = null;
+function getStadium(){
+  if (_stad) return _stad;
+  const seats = [], byId = {}, rows = {}, catCount = [0,0,0,0];
+  TIERS.forEach((T, ti) => {
+    for (let k = 0; k < T.rows; k++){
+      const d = T.d0 + k*T.dd, y = T.y0 + k*T.dy, {hw, hl, rc} = ringDims(d), P = ringLen(hw, hl, rc);
+      const n = Math.floor(P / 2.1), list = [], pts = [];
+      for (let j = 0; j < n; j++){
+        const p = ringPoint((j + .5) * P / n, hw, hl, rc);
+        const u = Math.atan2(p.z / hl, p.x / hw), bk = Math.floor(((u + Math.PI) / (2*Math.PI)) * 16) % 16;
+        pts.push({p, u, bk});
+      }
+      let seatNo = 0;
+      for (let j = 0; j < n; j++){
+        const {p, u, bk} = pts[j], prev = pts[(j + n - 1) % n];
+        if (bk !== prev.bk){ seatNo = 0; continue; }                 // aisle gap
+        seatNo++;
+        let stand, central = false;
+        if (u > Math.PI/4 && u < 3*Math.PI/4){ stand = 'Main Stand'; central = Math.abs(u - Math.PI/2) < .5; }
+        else if (u < -Math.PI/4 && u > -3*Math.PI/4){ stand = 'Opposite Stand'; central = Math.abs(u + Math.PI/2) < .5; }
+        else if (Math.abs(u) <= Math.PI/4){ stand = 'East End'; }
+        else stand = 'West End';
+        const side = stand.endsWith('Stand'), main = stand === 'Main Stand';
+        let cat;
+        if (ti === 0){ cat = main ? (central && k < 8 ? 0 : 1) : (side ? (central ? 1 : 2) : 2); }
+        else { cat = side ? (main && central ? 1 : 2) : 3; }
+        const s = {id:T.code + k + '-' + j, i:seats.length, tier:T.name, ti, k, j, x:p.x, y, z:p.z, nx:p.nx, nz:p.nz, cat, stand, u,
+          block:String.fromCharCode(65 + bk), row:String.fromCharCode(65 + k), no:seatNo};
+        seats.push(s); byId[s.id] = s; list.push(s); catCount[cat]++;
+      }
+      rows[ti + ':' + k] = list;
+    }
+  });
+  // static geometry (slabs, facade, apron, ad boards)
+  const quads = [];                              // {p:[12], col, cull:[nx,nz]|null, cx,cy,cz}
+  const addQuad = (a, b, c, d, col, cull) => quads.push({p:[...a, ...b, ...c, ...d], col, cull,
+    cx:(a[0]+b[0]+c[0]+d[0])/4, cy:(a[1]+b[1]+c[1]+d[1])/4, cz:(a[2]+b[2]+c[2]+d[2])/4});
+  const SEG = 96;
+  const band = (d1, y1, d2, y2, col, cull) => {
+    const r1 = ringDims(d1), r2 = ringDims(d2), P1 = ringLen(r1.hw, r1.hl, r1.rc), P2 = ringLen(r2.hw, r2.hl, r2.rc);
+    for (let i = 0; i < SEG; i++){
+      const f0 = i / SEG, f1 = (i + 1) / SEG;
+      const a = ringPoint(f0*P1 + .001, r1.hw, r1.hl, r1.rc), b = ringPoint(Math.min(f1*P1, P1 - .001), r1.hw, r1.hl, r1.rc);
+      const c = ringPoint(Math.min(f1*P2, P2 - .001), r2.hw, r2.hl, r2.rc), e = ringPoint(f0*P2 + .001, r2.hw, r2.hl, r2.rc);
+      const m = ringPoint((f0 + f1)/2*P1, r1.hw, r1.hl, r1.rc);
+      addQuad([a.x, y1, a.z], [b.x, y1, b.z], [c.x, y2, c.z], [e.x, y2, e.z], col, cull ? [m.nx, m.nz] : null);
+    }
+  };
+  band(1.2, 0, 8, .8, '#18221f');                   // apron
+  band(8, .8, 19.6, 7.9, '#202b28');                // lower terrace
+  band(19.6, 7.9, 24.6, 12.5, '#1a2321');           // concourse
+  band(24.6, 12.5, 34.6, 21.2, '#202b28');          // upper terrace
+  const wallQ = (d, y1, y2, col) => { const r = ringDims(d), P = ringLen(r.hw, r.hl, r.rc);
+    for (let i = 0; i < SEG; i++){ const a = ringPoint(i/SEG*P + .001, r.hw, r.hl, r.rc), b = ringPoint(Math.min((i+1)/SEG*P, P - .001), r.hw, r.hl, r.rc), m = ringPoint((i + .5)/SEG*P, r.hw, r.hl, r.rc);
+      addQuad([a.x, y1, a.z], [b.x, y1, b.z], [b.x, y2, b.z], [a.x, y2, a.z], col, [m.nx, m.nz]); } };
+  wallQ(36.5, 0, 24, '#141b19');                    // outer facade (hidden from outside)
+  wallQ(1.2, 0, 1.0, null);                         // ad boards (coloured per match)
+  const adStart = quads.length - SEG;
+  _stad = {seats, byId, rows, catCount, quads, adStart, adCount:SEG};
+  return _stad;
+}
+
+/* ---------- renderer ---------- */
+const FOG = {r:6, g:16, b:13};
+function renderScene(ctx, W, H, cam, st){
+  const M = getStadium(), {seats} = M;
+  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const fx = cp*sy, fy = sp, fz = cp*cy, rx = cy, rz = -sy, ux = -sp*sy, uy = cp, uz = -sp*cy;
+  const F = cam.f * H, hx = W/2, hy = H/2, px = cam.x, py = cam.y, pz = cam.z;
+  const out = [0, 0, 0];
+  const P = (x, y, z) => { const dx = x - px, dy = y - py, dz = z - pz, zz = dx*fx + dy*fy + dz*fz;
+    out[2] = zz; if (zz < .4) return false; out[0] = hx + F*(dx*rx + dz*rz)/zz; out[1] = hy - F*(dx*ux + dy*uy + dz*uz)/zz; return true; };
+  // sky
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#03080c'); g.addColorStop(.55, '#0a1a1c'); g.addColorStop(1, '#0d2420');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // static quads
+  const Q = M.quads, order = [];
+  for (let i = 0; i < Q.length; i++){ const q = Q[i];
+    if (q.cull && ((px - q.cx)*q.cull[0] + (pz - q.cz)*q.cull[1]) > 0 && q.cull.k !== 1) { if (q.cy > .9 || i < M.adStart) continue; }
+    const dx = q.cx - px, dy = q.cy - py, dz = q.cz - pz; order.push([dx*dx + dy*dy + dz*dz, i]); }
+  order.sort((a, b) => b[0] - a[0]);
+  const adCol = st.adColor;
+  for (const [, i] of order){ const q = Q[i], p = q.p; let ok = true; const sx = [], sY = [];
+    for (let k = 0; k < 4; k++){ if (!P(p[k*3], p[k*3+1], p[k*3+2])){ ok = false; break; } sx.push(out[0]); sY.push(out[1]); }
+    if (!ok) continue;
+    ctx.fillStyle = q.col || adCol; ctx.beginPath(); ctx.moveTo(sx[0], sY[0]); ctx.lineTo(sx[1], sY[1]); ctx.lineTo(sx[2], sY[2]); ctx.lineTo(sx[3], sY[3]); ctx.closePath(); ctx.fill(); }
+  // pitch
+  const N = 15, sw = 2*PX/N;
+  for (let i = 0; i < N; i++){ const x0 = -PX + i*sw, x1 = x0 + sw; const pts = [[x0, -PZ], [x1, -PZ], [x1, PZ], [x0, PZ]]; let ok = true; const sx = [], sY = [];
+    for (const [x, z] of pts){ if (!P(x, 0, z)){ ok = false; break; } sx.push(out[0]); sY.push(out[1]); }
+    if (!ok) continue; ctx.fillStyle = i % 2 ? '#1f8a4e' : '#26a05b'; ctx.beginPath(); ctx.moveTo(sx[0], sY[0]); for (let k = 1; k < 4; k++) ctx.lineTo(sx[k], sY[k]); ctx.closePath(); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, F*.12/Math.max(8, Math.hypot(px, py, pz)));
+  const poly = (arr, close) => { ctx.beginPath(); let first = true; for (const [x, z] of arr){ if (!P(x, 0.02, z)){ first = true; continue; } if (first){ ctx.moveTo(out[0], out[1]); first = false; } else ctx.lineTo(out[0], out[1]); } if (close) ctx.closePath(); ctx.stroke(); };
+  poly([[-PX,-PZ],[PX,-PZ],[PX,PZ],[-PX,PZ]], true); poly([[0,-PZ],[0,PZ]]);
+  const circ = []; for (let a = 0; a <= 48; a++) circ.push([9.15*Math.cos(a/48*6.2832), 9.15*Math.sin(a/48*6.2832)]); poly(circ);
+  for (const s of [-1, 1]){ poly([[s*PX, -20.16],[s*(PX-16.5), -20.16],[s*(PX-16.5), 20.16],[s*PX, 20.16]]); poly([[s*PX, -9.16],[s*(PX-5.5), -9.16],[s*(PX-5.5), 9.16],[s*PX, 9.16]]);
+    // goal frame
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.2, ctx.lineWidth*1.4); ctx.beginPath(); const gp = [[s*PX, 0, -3.66], [s*PX, 2.44, -3.66], [s*PX, 2.44, 3.66], [s*PX, 0, 3.66]]; let f1 = true;
+    for (const [x, y, z] of gp){ if (!P(x, y, z)){ f1 = true; continue; } f1 ? ctx.moveTo(out[0], out[1]) : ctx.lineTo(out[0], out[1]); f1 = false; } ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = Math.max(1, F*.12/Math.max(8, Math.hypot(px, py, pz))); }
+  // seats
+  const n = seats.length, SX = st.SX, SY = st.SY, SS = st.SS, SD = st.SD, key = new Float32Array(n), idx = [];
+  const tileC = st.tileC, backC = st.backC;
+  for (let i = 0; i < n; i++){ const s = seats[i]; const ok = P(s.x, s.y + .3, s.z);
+    if (!ok){ SD[i] = -1; continue; } SX[i] = out[0]; SY[i] = out[1]; SD[i] = out[2]; SS[i] = F/out[2]; key[i] = out[2];
+    if (SX[i] < -40 || SX[i] > W + 40 || SY[i] < -60 || SY[i] > H + 60){ SD[i] = -1; continue; } idx.push(i); }
+  idx.sort((a, b) => key[b] - key[a]);
+  const sel = st.sel, hover = st.hover, home = st.homeShirt, away = st.awayShirt;
+  const quad = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.closePath(); ctx.fill(); };
+  const A = [0,0], B = [0,0], C = [0,0], D = [0,0];
+  const pt = (o, x, y, z) => { if (!P(x, y, z)) return false; o[0] = out[0]; o[1] = out[1]; return true; };
+  for (const i of idx){
+    const s = seats[i], sc = SS[i], state = st.state[i];
+    let tc = tileC[state === 'free' ? 'c' + s.cat : state], bc = backC[state === 'free' ? 'c' + s.cat : state];
+    const isSel = sel.has(s.id); if (isSel){ tc = '#ffffff'; bc = '#c7d2cd'; }
+    if (sc < 2.1){ ctx.fillStyle = tc; const w = Math.max(1.3, sc*1.5); ctx.fillRect(SX[i] - w/2, SY[i] - w/2, w, w*.8); continue; }
+    const tx = -s.nz*.78, tz = s.nx*.78, bx = s.nx*.42, bz = s.nz*.42, y = s.y;
+    const front = ((px - s.x)*-s.nx + (pz - s.z)*-s.nz) > 0;          // viewer on the pitch side of the seat
+    const okTile = pt(A, s.x - tx - bx, y, s.z - tz - bz) & pt(B, s.x + tx - bx, y, s.z + tz - bz) & pt(C, s.x + tx + bx, y, s.z + tz + bz) & pt(D, s.x - tx + bx, y, s.z - tz + bz);
+    const T0 = [A[0], A[1], B[0], B[1], C[0], C[1], D[0], D[1]];
+    const drawBack = () => { const h = .75; const o1 = pt(A, s.x - tx + bx, y, s.z - tz + bz) & pt(B, s.x + tx + bx, y, s.z + tz + bz) & pt(C, s.x + tx + bx, y + h, s.z + tz + bz) & pt(D, s.x - tx + bx, y + h, s.z - tz + bz); if (o1){ ctx.fillStyle = bc; quad(A, B, C, D); } };
+    if (!okTile) continue;
+    if (front) drawBack();
+    ctx.fillStyle = tc; ctx.beginPath(); ctx.moveTo(T0[0], T0[1]); ctx.lineTo(T0[2], T0[3]); ctx.lineTo(T0[4], T0[5]); ctx.lineTo(T0[6], T0[7]); ctx.closePath(); ctx.fill();
+    if (state === 'sold' && sc > 3){
+      const h = hash01(s.id), col = h < .62 ? home : h < .9 ? away : '#cfd6d3', skin = ['#e0b08a', '#b98760', '#8d5a3a'][Math.floor(h*37) % 3];
+      if (P(s.x - s.nx*.05, y + .5, s.z - s.nz*.05)){ const bxp = out[0], byp = out[1]; ctx.fillStyle = col; ctx.fillRect(bxp - sc*.3, byp - sc*.34, sc*.6, sc*.62);
+        ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(bxp, byp - sc*.52, sc*.19, 0, 6.283); ctx.fill(); } }
+    if (!front) drawBack();
+    if (isSel && sc > 3){ ctx.fillStyle = '#f4b43a'; if (P(s.x, y + 1.7, s.z)){ ctx.beginPath(); ctx.arc(out[0], out[1], Math.max(3, sc*.28), 0, 6.283); ctx.fill(); } }
+    if (i === hover){ ctx.strokeStyle = '#f4b43a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(T0[0], T0[1]); ctx.lineTo(T0[2], T0[3]); ctx.lineTo(T0[4], T0[5]); ctx.lineTo(T0[6], T0[7]); ctx.closePath(); ctx.stroke(); }
+  }
+  if (hover >= 0 && SD[hover] > 0 && SS[hover] < 2.1){ ctx.strokeStyle = '#f4b43a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(SX[hover], SY[hover], 5, 0, 6.283); ctx.stroke(); }
+  // floodlight towers
+  for (const [tx, tz] of [[-92, -62], [92, -62], [-92, 62], [92, 62]]){
+    if (!P(tx, 0, tz)) continue; const bxp = out[0], byp = out[1]; if (!P(tx, 38, tz)) continue; const txp = out[0], typ = out[1], r = Math.max(2, F/out[2]*2.4);
+    ctx.strokeStyle = '#3b4a46'; ctx.lineWidth = Math.max(1, r*.3); ctx.beginPath(); ctx.moveTo(bxp, byp); ctx.lineTo(txp, typ); ctx.stroke();
+    const gr = ctx.createRadialGradient(txp, typ, 0, txp, typ, r*5); gr.addColorStop(0, 'rgba(255,244,200,.95)'); gr.addColorStop(.25, 'rgba(255,230,150,.35)'); gr.addColorStop(1, 'rgba(255,230,150,0)');
+    ctx.fillStyle = gr; ctx.fillRect(txp - r*5, typ - r*5, r*10, r*10); }
+}
+function darken(hex, f){ const n = parseInt(hex.slice(1), 16); return `rgb(${(n >> 16)*f|0},${((n >> 8) & 255)*f|0},${(n & 255)*f|0})`; }
+function mixHex(hex, k){ const n = parseInt(hex.slice(1), 16); const m = c => Math.round(c + (255 - c)*k); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`; }
+const TILE = {sold:'#27312e', hold:'#9a7420', closed:'#1b2221', mine:'#f4b43a'}, BACK = {sold:'#1b2321', hold:'#6b5016', closed:'#141918', mine:'#b9852a'};
+CATS.forEach(c => { TILE['c' + c.id] = darken(c.color, .92); BACK['c' + c.id] = darken(c.color, .55); });
+/* ===== INTERACTIVE STADIUM VIEW ===== */
+function makeSt(match, stateArr){
+  const n = getStadium().seats.length, h = TEAM[match.home], a = TEAM[match.away];
+  const pick = t => lum(t.c1) > .85 ? t.c2 : t.c1;
+  return {SX:new Float32Array(n), SY:new Float32Array(n), SS:new Float32Array(n), SD:new Float32Array(n), state:stateArr,
+    tileC:TILE, backC:BACK, sel:new Set(), hover:-1, adColor:h.c1, homeShirt:pick(h), awayShirt:pick(a)};
+}
+function seatEyeCam(seat, f = 1){
+  const L = Math.hypot(seat.x, seat.z) || 1, dx = (-seat.x/L + -seat.nx)/2, dz = (-seat.z/L + -seat.nz)/2;
+  return {x:seat.x + seat.nx*.25, y:seat.y + 1.2, z:seat.z + seat.nz*.25, yaw:Math.atan2(dx, dz), pitch:-.2, f};
+}
+function orbitCam(o){
+  const cp = Math.cos(o.pitch), fx = cp*Math.sin(o.yaw), fy = Math.sin(o.pitch), fz = cp*Math.cos(o.yaw);
+  return {x:o.tx - fx*o.d, y:o.ty - fy*o.d, z:o.tz - fz*o.d, yaw:o.yaw, pitch:o.pitch, f:1.05};
+}
+const angDiff = (a, b) => { let d = b - a; while (d > Math.PI) d -= 2*Math.PI; while (d < -Math.PI) d += 2*Math.PI; return d; };
+
+class StadiumView {
+  constructor(canvas, match, hooks){
+    this.cv = canvas; this.ctx = canvas.getContext('2d'); this.match = match; this.hooks = hooks;
+    const M = getStadium(); this.M = M; this.state = new Array(M.seats.length).fill('free');
+    this.st = makeSt(match, this.state); this.sel = this.st.sel; this.locked = false;
+    this.mode = 'orbit'; this.seat = null;
+    this.orbit = {tx:0, ty:3, tz:0, d:172, yaw:Math.PI + .5, pitch:-.52};
+    this.cam = orbitCam(this.orbit); this.tween = null; this.dirty = true; this.ptrs = new Map(); this.drag = false;
+    this.refreshStates(); this.bind(); this.resize(); this.loop();
+  }
+  refreshStates(){
+    const taken = takenMap(this.match.id), seats = this.M.seats;
+    for (let i = 0; i < seats.length; i++){ const k = seatState(this.match, seats[i], taken).kind; this.state[i] = k; }
+    this.dirty = true;
+  }
+  counts(){
+    const c = CATS.map(() => ({free:0, total:0})); const seats = this.M.seats;
+    for (let i = 0; i < seats.length; i++){ const s = seats[i]; c[s.cat].total++; if (this.state[i] === 'free' || this.state[i] === 'mine') c[s.cat].free++; }
+    return c;
+  }
+  resize(){
+    const r = this.cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.W = Math.max(200, r.width); this.H = Math.max(160, r.height);
+    this.cv.width = this.W*dpr; this.cv.height = this.H*dpr; this.dpr = dpr; this.dirty = true;
+  }
+  invalidate(){ this.dirty = true; }
+  loop(){
+    if (this.dead) return;
+    if (this.tween){ const t = Math.min(1, (performance.now() - this.tween.t0)/this.tween.dur), e = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2, a = this.tween.from, b = this.tween.to;
+      this.cam = {x:a.x + (b.x - a.x)*e, y:a.y + (b.y - a.y)*e, z:a.z + (b.z - a.z)*e, yaw:a.yaw + angDiff(a.yaw, b.yaw)*e, pitch:a.pitch + (b.pitch - a.pitch)*e, f:a.f + (b.f - a.f)*e};
+      this.dirty = true; if (t >= 1){ this.cam = {...b}; this.tween = null; this.hooks.onMode && this.hooks.onMode(this.mode, this.seat); } }
+    if (this.dirty){ this.dirty = false; this.draw(); }
+    this.raf = requestAnimationFrame(() => this.loop());
+  }
+  draw(){ const c = this.ctx; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.st.hover = this.hoverIdx ?? -1; renderScene(c, this.W, this.H, this.cam, this.st); }
+  destroy(){ this.dead = true; cancelAnimationFrame(this.raf); this.ro && this.ro.disconnect(); }
+  flyTo(cam, ms = 750){ this.tween = {from:{...this.cam}, to:cam, t0:performance.now(), dur:ms}; }
+  setOverview(side){
+    const sides = {overview:[Math.PI + .5, -.52, 172], main:[Math.PI, -.42, 150], opposite:[0, -.42, 150], east:[-Math.PI/2, -.42, 165], west:[Math.PI/2, -.42, 165]};
+    const [yaw, pitch, d] = sides[side] || sides.overview; this.orbit = {tx:0, ty:3, tz:0, d, yaw, pitch}; this.mode = 'orbit'; this.seat = null; this.flyTo(orbitCam(this.orbit));
+  }
+  sitAt(seat){
+    this.mode = 'seat'; this.seat = seat; this.flyTo(seatEyeCam(seat, this.cam.f > 1.3 ? this.cam.f : 1), 800); this.hooks.onMode && this.hooks.onMode('seat', seat);
+  }
+  leaveSeat(){ this.mode = 'orbit'; this.flyTo(orbitCam(this.orbit), 700); this.hooks.onMode && this.hooks.onMode('orbit', null); }
+  move(dir){
+    if (this.mode !== 'seat' || !this.seat) return; const s = this.seat, M = this.M; let best = null, bd = 1e9;
+    const rowList = (ti, k) => M.rows[ti + ':' + k] || null;
+    if (dir === 'left' || dir === 'right'){
+      const list = rowList(s.ti, s.k), rx = -s.nx*0 + (-s.nz)*0; const fx = -s.nx, fz = -s.nz, rightX = fz, rightZ = -fx;
+      for (const c of list){ if (c === s) continue; const dx = c.x - s.x, dz = c.z - s.z, dist = Math.hypot(dx, dz); if (dist > 4.5) continue; const side = dx*rightX + dz*rightZ; if ((dir === 'right' ? side : -side) > .3 && dist < bd){ bd = dist; best = c; } }
+    } else {
+      let ti = s.ti, k = s.k + (dir === 'up' ? 1 : -1);
+      if (k < 0){ if (ti === 1){ ti = 0; k = TIERS[0].rows - 1; } else return; } else if (k >= TIERS[ti].rows){ if (ti === 0){ ti = 1; k = 0; } else return; }
+      for (const c of rowList(ti, k)){ const dist = Math.hypot(c.x - s.x, c.z - s.z); if (dist < bd){ bd = dist; best = c; } }
+    }
+    if (best){ this.seat = best; const old = this.cam, cam = seatEyeCam(best, old.f); cam.yaw = old.yaw + angDiff(old.yaw, cam.yaw)*.0 + 0; cam.yaw = old.yaw; cam.pitch = old.pitch; this.flyTo(cam, 260); this.hooks.onMode && this.hooks.onMode('seat', best); }
+  }
+  hit(mx, my){
+    const {SX, SY, SS, SD} = this.st, seats = this.M.seats; let best = -1, bz = 1e9;
+    for (let i = 0; i < seats.length; i++){ if (SD[i] <= 0) continue; const r = Math.max(5, SS[i]*.95), dx = SX[i] - mx, dy = SY[i] - my;
+      if (dx*dx + dy*dy < r*r && SD[i] < bz){ bz = SD[i]; best = i; } }
+    return best;
+  }
+  bind(){
+    const cv = this.cv;
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); this.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY}); this.drag = false; this.pinch = this.ptrs.size === 2 ? this.pdist() : 0; cv.focus({preventScroll:true}); });
+    cv.addEventListener('pointermove', e => {
+      const p = this.ptrs.get(e.pointerId); const r = cv.getBoundingClientRect();
+      if (!p){ this.setHover(this.hit(e.clientX - r.left, e.clientY - r.top), e.clientX - r.left, e.clientY - r.top); return; }
+      const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      if (this.ptrs.size === 2){ const d = this.pdist(); if (this.pinch) this.zoom(this.pinch/d); this.pinch = d; this.drag = true; return; }
+      if (!this.drag && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 5) return;
+      this.drag = true; cv.classList.add('dragging'); this.tween = null; this.setHover(-1);
+      if (this.mode === 'orbit'){ this.orbit.yaw -= dx*.0055; this.orbit.pitch = Math.max(-1.25, Math.min(-.12, this.orbit.pitch - dy*.0045)); this.cam = orbitCam(this.orbit); }
+      else { this.cam.yaw += dx*.0045*(1/this.cam.f); this.cam.pitch = Math.max(-.9, Math.min(.6, this.cam.pitch + dy*.0035*(1/this.cam.f))); }
+      this.dirty = true; });
+    const up = e => { const p = this.ptrs.get(e.pointerId); this.ptrs.delete(e.pointerId); cv.classList.remove('dragging');
+      if (p && !this.drag && this.ptrs.size === 0 && e.type === 'pointerup'){ const r = cv.getBoundingClientRect(); const i = this.hit(e.clientX - r.left, e.clientY - r.top); if (i >= 0) this.hooks.onPick(this.M.seats[i]); } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerleave', () => { if (!this.ptrs.size) this.setHover(-1); });
+    cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(), i = this.hit(e.clientX - r.left, e.clientY - r.top); if (i >= 0) this.sitAt(this.M.seats[i]); });
+    cv.addEventListener('wheel', e => { e.preventDefault(); this.zoom(Math.exp(e.deltaY*.0012)); }, {passive:false});
+    cv.addEventListener('keydown', e => { const m = {ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down'}[e.key];
+      if (m && this.mode === 'seat'){ e.preventDefault(); this.move(m); } else if ((e.key === 'Enter' || e.key === ' ') && this.mode === 'seat' && this.seat){ e.preventDefault(); this.hooks.onPick(this.seat); } else if (e.key === 'Escape' && this.mode === 'seat') this.leaveSeat(); });
+    this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(cv);
+  }
+  pdist(){ const a = [...this.ptrs.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
+  zoom(k){
+    if (this.mode === 'orbit'){ this.orbit.d = Math.max(45, Math.min(230, this.orbit.d*k)); this.cam = orbitCam(this.orbit); }
+    else this.cam.f = Math.max(.7, Math.min(2.6, this.cam.f/k));
+    this.dirty = true;
+  }
+  setHover(i, mx, my){
+    if (i === this.hoverIdx) { if (i >= 0) this.hooks.onHover(this.M.seats[i], mx, my); return; }
+    this.hoverIdx = i; this.dirty = true; this.cv.style.cursor = i >= 0 ? 'pointer' : '';
+    this.hooks.onHover(i >= 0 ? this.M.seats[i] : null, mx, my);
+  }
+  selectedSeats(){ return [...this.sel].map(id => this.M.byId[id]); }
+  bestSeat(filter, score){
+    let best = null, bs = 1e9; this.M.seats.forEach((s, i) => { if (this.state[i] !== 'free' || !filter(s)) return; const v = score(s); if (v < bs){ bs = v; best = s; } }); return best;
+  }
+}
+function renderPreviewTo(canvas, view, seat){
+  const dpr = 1, W = canvas.clientWidth || 232, H = Math.round(W*.58); canvas.width = W; canvas.height = H;
+  const st = makeSt(view.match, view.state); st.sel = view.sel; st.hover = -1;
+  const cam = seatEyeCam(seat, 1.1); renderScene(canvas.getContext('2d'), W, H, cam, st);
+}
+/* ===== FAN VIEWS ===== */
+const seatName = s => `${s.stand} · ${s.tier}`;
+const seatDetail = s => `Block ${s.block} · Row ${s.row} · Seat ${s.no}`;
+function audit(text){ S.audit = S.audit || []; S.audit.unshift({at:Date.now(), who:me() ? me().name : 'System', text}); }
+function freeCount(match){ const M = getStadium(), taken = takenMap(match.id); let n = 0; M.seats.forEach(s => { if (seatState(match, s, taken).kind === 'free') n++; }); return n; }
+function stepsBar(n){ const L = ['Match', 'Seats', 'Payment', 'Tickets']; return `<div class="steps">${L.map((l, i) => `<span class="${i + 1 === n ? 'on' : i + 1 < n ? 'done' : ''}">${i + 1 < n ? '✓ ' : ''}${l}</span>`).join('')}</div>`; }
+function drawQR(cv, code){
+  const N = 25, c = cv.getContext('2d'); cv.width = cv.height = 208; const m = 208/(N + 2); c.fillStyle = '#fff'; c.fillRect(0, 0, 208, 208); c.fillStyle = '#0a1110';
+  const fin = (ox, oy) => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++){ const edge = x === 0 || y === 0 || x === 6 || y === 6, core = x >= 2 && x <= 4 && y >= 2 && y <= 4; if (edge || core) c.fillRect((ox + x + 1)*m, (oy + y + 1)*m, m + .5, m + .5); } };
+  const inFin = (x, y) => (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++){ if (inFin(x, y)) continue; if (hash01(code + x + ':' + y) > .52) c.fillRect((x + 1)*m, (y + 1)*m, m + .5, m + .5); }
+  fin(0, 0); fin(N - 7, 0); fin(0, N - 7);
+}
+
+/* ---------- auth ---------- */
+function viewAuth(){
+  const app = $('#app');
+  app.innerHTML = `<div class="auth">
+    <div class="hero"><canvas id="heroCv" aria-hidden="true"></canvas>
+      <span class="pill warn" style="align-self:flex-start">Egyptian Premier League</span>
+      <h1>Pick your seat<br>from the stands</h1>
+      <p style="max-width:44ch;color:#cfe3d9">Find your club’s next match, walk the stadium in 3D, sit where you want to watch from, and get a QR ticket on your phone.</p>
+    </div>
+    <div class="panel" style="align-self:center">
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" id="tLogin">Log in</button><button role="tab" aria-selected="false" id="tReg">Create account</button></div>
+      <form id="fLogin" class="grid" style="gap:12px" novalidate>
+        <div class="field"><label for="le">Email</label><input id="le" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+        <div class="field"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required></div>
+        <p id="lerr" class="pill bad" hidden style="border-radius:6px;text-transform:none;letter-spacing:0;font-size:13px;padding:8px 10px"></p>
+        <button class="btn gold" type="submit">Log in</button>
+        <div><div class="muted" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600">Try a demo account</div>
+        <div class="demo"><button type="button" class="btn sm" data-demo="fan@demo.eg">Fan</button><button type="button" class="btn sm" data-demo="admin@demo.eg">Admin</button><button type="button" class="btn sm" data-demo="gate@demo.eg">Gate staff</button><button type="button" class="btn sm" data-demo="karim@demo.eg">Blocked fan</button></div></div>
+      </form>
+      <form id="fReg" class="grid" style="gap:12px" hidden novalidate>
+        <div class="field"><label for="rn">Full name</label><input id="rn" autocomplete="name" required></div>
+        <div class="row"><div class="field"><label for="re">Email</label><input id="re" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="rph">Mobile (for SMS tickets)</label><input id="rph" inputmode="tel" placeholder="01XXXXXXXXX"></div></div>
+        <div class="field"><label for="rp">Password (8+ characters)</label><input id="rp" type="password" autocomplete="new-password" required></div>
+        <p id="rerr" class="pill bad" hidden style="border-radius:6px;text-transform:none;letter-spacing:0;font-size:13px;padding:8px 10px"></p>
+        <button class="btn gold" type="submit">Create account</button>
+      </form>
+      <p class="muted" style="font-size:12px;margin-top:14px">Demo prototype. Passwords are hashed in the real system and the app is served over HTTPS.</p>
+    </div></div>`;
+  const tabs = {Login:$('#fLogin'), Reg:$('#fReg')};
+  const show = k => { $('#tLogin').setAttribute('aria-selected', k === 'Login'); $('#tReg').setAttribute('aria-selected', k === 'Reg'); tabs.Login.hidden = k !== 'Login'; tabs.Reg.hidden = k !== 'Reg'; };
+  $('#tLogin').onclick = () => show('Login'); $('#tReg').onclick = () => show('Reg');
+  const doLogin = (email, pass, demo) => {
+    const u = S.users.find(x => x.email.toLowerCase() === email.trim().toLowerCase()); const err = $('#lerr');
+    if (!u || (!demo && u.pass !== simpleHash(pass))){ err.textContent = 'Email or password is not correct.'; err.hidden = false; return; }
+    if (u.status === 'blocked'){ err.textContent = 'This account is blocked. Contact the stadium ticket office.'; err.hidden = false; return; }
+    S.session = u.id; save(); toast(`Welcome back, ${u.name.split(' ')[0]}.`, 'ok'); go(u.role === 'admin' ? 'admMatches' : u.role === 'gate' ? 'gate' : 'matches');
+  };
+  $('#fLogin').onsubmit = e => { e.preventDefault(); doLogin($('#le').value, $('#lp').value); };
+  $$('[data-demo]').forEach(b => b.onclick = () => doLogin(b.dataset.demo, '', true));
+  $('#fReg').onsubmit = e => { e.preventDefault(); const err = $('#rerr'), name = $('#rn').value.trim(), email = $('#re').value.trim(), pw = $('#rp').value;
+    const bad = m => { err.textContent = m; err.hidden = false; };
+    if (!name) return bad('Enter your full name.'); if (!/^\S+@\S+\.\S+$/.test(email)) return bad('Enter a valid email address.');
+    if (S.users.some(u => u.email.toLowerCase() === email.toLowerCase())) return bad('This email already has an account. Log in instead.');
+    if (pw.length < 8) return bad('Password needs at least 8 characters.');
+    const u = {id:nextId('u'), name, email, phone:$('#rph').value.trim(), pass:simpleHash(pw), role:'fan', status:'active', teams:[]};
+    S.users.push(u); S.session = u.id; audit('New fan account registered: ' + email); save(); toast('Account created. Choose the teams you support.', 'ok'); go('teams'); };
+  // hero: slowly turning stadium
+  const cv = $('#heroCv'), ctx = cv.getContext('2d'); let a = 0; const M = getStadium(), st = makeSt(S.matches[0], new Array(M.seats.length).fill('free').map((_, i) => hash01('hero' + i) < .7 ? 'sold' : 'free'));
+  const frame = () => { const r = cv.getBoundingClientRect(); if (!r.width) return; const dpr = 1; cv.width = r.width; cv.height = r.height; a += .004;
+    renderScene(ctx, r.width, r.height, orbitCam({tx:0, ty:2, tz:0, d:165, yaw:a, pitch:-.5}), st); };
+  frame(); const iv = setInterval(frame, 80); CLEAN.push(() => clearInterval(iv));
+}
+
+/* ---------- teams ---------- */
+function viewTeams(){
+  const u = me();
+  $('#app').innerHTML = `<div class="page-head"><div><h1>My teams</h1><p>Pick the clubs you follow. We show their matches first and tell you when seats open up.</p></div>
+    <button class="btn gold" id="toM">Find matches for my teams</button></div>
+    <div class="grid g3" id="teamGrid">${TEAMS.map(t => `<button class="team" data-id="${t.id}" aria-pressed="${u.teams.includes(t.id)}">${crest(t)}<div><b>${t.name}</b><span>${t.city}</span></div><span class="tick" aria-hidden="true">✓</span></button>`).join('')}</div>`;
+  $$('.team').forEach(b => b.onclick = () => { const id = b.dataset.id, i = u.teams.indexOf(id); i < 0 ? u.teams.push(id) : u.teams.splice(i, 1); save(); b.setAttribute('aria-pressed', i < 0); });
+  $('#toM').onclick = () => { R.params = {mine:true}; go('matches'); };
+}
+
+/* ---------- matches ---------- */
+function viewMatches(){
+  const u = me(), P = R.params || {}; const q = {team:P.team || '', date:P.date || '', stadium:P.stadium || '', mine:!!P.mine};
+  $('#app').innerHTML = `<div class="page-head"><div><h1>Matches</h1><p>Search by team, date or stadium. Prices are per seat and depend on the stand you choose.</p></div></div>
+    <div class="panel" style="margin-bottom:18px"><div class="row">
+      <div class="field"><label for="fT">Team</label><select id="fT"><option value="">All teams</option>${TEAMS.map(t => `<option value="${t.id}" ${q.team === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div>
+      <div class="field"><label for="fD">Date</label><input id="fD" type="date" value="${q.date}"></div>
+      <div class="field"><label for="fS">Stadium</label><select id="fS"><option value="">All stadiums</option>${STADIUMS.map(s => `<option value="${s.id}" ${q.stadium === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div>
+      <button class="chip" id="fM" aria-pressed="${q.mine}" style="padding:10px 14px;border-radius:6px">★ My teams only</button>
+    </div></div><div id="mList" class="grid g2"></div>`;
+  const draw = () => {
+    const f = {team:$('#fT').value, date:$('#fD').value, stadium:$('#fS').value, mine:$('#fM').getAttribute('aria-pressed') === 'true'};
+    R.params = f; let list = S.matches.filter(m => m.status === 'active' && m.kick > Date.now());
+    if (f.team) list = list.filter(m => m.home === f.team || m.away === f.team);
+    if (f.stadium) list = list.filter(m => m.stadium === f.stadium);
+    if (f.date) list = list.filter(m => new Date(m.kick).toISOString().slice(0, 10) === f.date || new Date(m.kick).toLocaleDateString('en-CA') === f.date);
+    if (f.mine) list = list.filter(m => u.teams.includes(m.home) || u.teams.includes(m.away));
+    list.sort((a, b) => a.kick - b.kick);
+    $('#mList').innerHTML = list.length ? list.map(matchCard).join('') : `<div class="empty" style="grid-column:1/-1"><b>No matches found</b><br>Try another team, date or stadium.</div>`;
+    $$('[data-book]').forEach(b => b.onclick = () => { R.matchId = b.dataset.book; go('seats'); });
+    $$('[data-wait]').forEach(b => b.onclick = () => joinWaitModal(b.dataset.wait));
+  };
+  ['fT', 'fD', 'fS'].forEach(id => $('#' + id).onchange = draw); $('#fM').onclick = e => { e.currentTarget.setAttribute('aria-pressed', e.currentTarget.getAttribute('aria-pressed') !== 'true'); draw(); };
+  draw();
+}
+function matchCard(m){
+  const h = TEAM[m.home], a = TEAM[m.away], free = freeCount(m), M = getStadium(), pct = free / M.seats.length;
+  const full = m.soldOut || free === 0, low = pct < .2, from = Math.min(...[0, 1, 2, 3].filter(c => !(S.catOpen[m.id] && S.catOpen[m.id][c] === false)).map(c => catPrice(m, c)));
+  const soon = m.kick - Date.now() < CANCEL_BEFORE_MS;
+  return `<article class="match"><div class="meta"><span>${fmtDT(m.kick)}</span><span>${esc(STADIUM[m.stadium].name)}</span></div>
+    <div class="vs"><div>${crest(h, 'crest lg')}${h.name}</div><em>VS</em><div>${crest(a, 'crest lg')}${a.name}</div></div>
+    <div class="foot"><div><span class="price"><small>from </small>${money(from)}</span><div style="margin-top:4px">${full ? '<span class="pill bad">Sold out</span>' : low ? '<span class="pill warn">Selling fast</span>' : '<span class="pill ok">Seats available</span>'} ${soon ? '<span class="pill info">Starts within 48h</span>' : ''}</div></div>
+    ${full ? `<button class="btn" data-wait="${m.id}">Join waiting list</button>` : `<button class="btn gold" data-book="${m.id}">Choose seats</button>`}</div></article>`;
+}
+function joinWaitModal(matchId){
+  const m = matchById(matchId);
+  openModal(`<h2>Waiting list</h2><p class="muted">${esc(matchTitle(m))}. We message you by SMS and email when a seat in your category is released.</p>
+    <div class="field"><label for="wc">Seat category</label><select id="wc">${CATS.map(c => `<option value="${c.id}">${c.name} · ${money(catPrice(m, c.id))}</option>`).join('')}</select></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="mx">Cancel</button><button class="btn gold" id="mok">Join waiting list</button></div>`);
+  $('#mx').onclick = closeModal;
+  $('#mok').onclick = () => { const cat = +$('#wc').value; if (S.waitlist.some(w => w.userId === S.session && w.matchId === matchId && w.cat === cat && w.status === 'waiting')){ toast('You are already on this waiting list.', 'warn'); return; }
+    S.waitlist.push({id:nextId('w'), userId:S.session, matchId, cat, createdAt:Date.now(), status:'waiting'}); save(); closeModal(); toast('You joined the waiting list.', 'ok'); };
+}
+function viewWait(){
+  const mine = S.waitlist.filter(w => w.userId === S.session);
+  $('#app').innerHTML = `<div class="page-head"><div><h1>Waiting list</h1><p>Sold-out matches you follow. We notify you the moment a seat in your category frees up.</p></div></div>` +
+    (mine.length ? `<div class="grid g2">${mine.map(w => { const m = matchById(w.matchId); return `<div class="panel" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(matchTitle(m))}</h3><span class="pill ${w.status === 'notified' ? 'ok' : 'warn'}">${w.status === 'notified' ? 'Seats available' : 'Waiting'}</span></div>
+      <div class="muted">${fmtDT(m.kick)} · ${esc(STADIUM[m.stadium].name)}<br>${CATS[w.cat].name}</div><div class="row" style="justify-content:flex-end">
+      ${w.status === 'notified' ? `<button class="btn gold sm" data-b="${m.id}">Choose seats</button>` : ''}<button class="btn sm danger" data-l="${w.id}">Leave list</button></div></div>`; }).join('')}</div>`
+    : `<div class="empty"><b>You are not on any waiting list.</b><br>When a match is sold out, use “Join waiting list” on the Matches page.</div>`);
+  $$('[data-b]').forEach(b => b.onclick = () => { R.matchId = b.dataset.b; go('seats'); });
+  $$('[data-l]').forEach(b => b.onclick = () => { S.waitlist = S.waitlist.filter(w => w.id !== b.dataset.l); save(); toast('Removed from the waiting list.'); viewWait(); });
+}
+
+/* ---------- 3D seat picker ---------- */
+let VIEW = null;
+function viewSeats(){
+  const m = matchById(R.matchId); if (!m){ go('matches'); return; }
+  const h = TEAM[m.home], a = TEAM[m.away];
+  if (m.soldOut){ go('matches'); toast('This match is sold out. Join the waiting list.', 'warn'); return; }
+  $('#app').innerHTML = `${stepsBar(2)}<div class="page-head"><div style="display:flex;gap:14px;align-items:center">${crest(h)}<div><h1 style="font-size:34px">${h.name} <span class="muted">v</span> ${a.name}</h1><p class="muted" style="margin:2px 0 0">${fmtDT(m.kick)} · ${esc(STADIUM[m.stadium].name)}</p></div>${crest(a)}</div>
+    <button class="btn" id="back">← All matches</button></div>
+    <div class="picker"><div style="min-width:0"><div class="stage" id="stage">
+      <canvas class="main" id="cv" tabindex="0" aria-label="3D stadium. Drag to rotate, scroll to zoom, click a seat to select it."></canvas>
+      <div class="hud tl" id="views"><button class="chip" data-v="overview" aria-pressed="true">Overview</button><button class="chip" data-v="main" aria-pressed="false">Main Stand</button><button class="chip" data-v="opposite" aria-pressed="false">Opposite</button><button class="chip" data-v="east" aria-pressed="false">East End</button><button class="chip" data-v="west" aria-pressed="false">West End</button></div>
+      <div class="preview" id="prev" hidden><small id="prevT">View from this seat</small><canvas id="prevCv"></canvas></div>
+      <div class="hud bl"><span class="chip" id="hint" style="cursor:default">Drag to turn · scroll to zoom · click a seat</span></div>
+      <div class="hud br" id="seatCtl" hidden><div class="pad"><button class="u" data-m="up" aria-label="Move back one row">▲</button><button data-m="left" aria-label="Move left">◀</button><button data-m="down" aria-label="Move forward one row">▼</button><button data-m="right" aria-label="Move right">▶</button></div></div>
+      <div class="tip" id="tip" hidden></div></div>
+      <div class="row" style="margin-top:12px;align-items:center"><span class="muted" style="font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Sit and look:</span>
+        <button class="chip" data-sit="mid">Midfield, low</button><button class="chip" data-sit="goal">Behind the goal</button><button class="chip" data-sit="corner">Corner</button><button class="chip" data-sit="high">High above halfway</button>
+        <button class="chip" id="leave" hidden>Leave seat view ✕</button></div>
+      <div class="keys" style="margin-top:12px"><span><i style="background:#fff"></i>Your pick</span><span><i style="background:#27312e"></i>Taken</span><span><i style="background:#9a7420"></i>Held by another fan</span><span><i style="background:#3aa0ff"></i>Free (colour = category)</span></div></div>
+    <aside class="side"><div class="panel"><h3 style="margin-bottom:10px">Stands &amp; prices</h3><div class="legend" id="legend"></div></div>
+      <div class="panel" id="cart"></div></aside></div>`;
+  $('#back').onclick = () => go('matches');
+  const hooks = {onHover:onSeatHover, onPick:onSeatPick, onMode:onSeatMode};
+  VIEW = new StadiumView($('#cv'), m, hooks); CLEAN.push(() => { VIEW && VIEW.destroy(); VIEW = null; });
+  const mine = S.bookings.find(b => b.userId === S.session && b.matchId === m.id && activeHold(b));
+  if (mine){ mine.seats.forEach(id => VIEW.sel.add(id)); VIEW.locked = true; }
+  $$('#views [data-v]').forEach(b => b.onclick = () => { $$('#views [data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); VIEW.setOverview(b.dataset.v); });
+  $$('[data-m]').forEach(b => b.onclick = () => VIEW.move(b.dataset.m));
+  $('#leave').onclick = () => VIEW.leaveSeat();
+  $$('[data-sit]').forEach(b => b.onclick = () => {
+    const k = b.dataset.sit, f = {mid:[s => s.stand === 'Main Stand' && s.ti === 0 && s.k >= 4 && s.k <= 8, s => Math.abs(s.x) + Math.abs(s.k - 6)*3],
+      goal:[s => s.stand === 'East End' && s.ti === 0 && s.k >= 3, s => Math.abs(s.z) + Math.abs(s.k - 5)*2], corner:[s => s.ti === 0 && Math.abs(Math.abs(s.u) - Math.PI/4) < .12 && s.k >= 4, s => Math.abs(s.k - 6) + Math.abs(s.x - 40)*.1],
+      high:[s => s.ti === 1 && s.stand === 'Opposite Stand', s => Math.abs(s.x) + Math.abs(s.k - 4)*3]}[k];
+    const seat = VIEW.bestSeat(f[0], f[1]); if (!seat){ toast('No free seats in that spot. Try another view.', 'warn'); return; } VIEW.sitAt(seat); });
+  paintLegend(); paintCart(); tickTimer(); const iv = setInterval(tickTimer, 1000); CLEAN.push(() => clearInterval(iv));
+}
+function onSeatMode(mode, seat){
+  $('#seatCtl').hidden = mode !== 'seat'; $('#leave').hidden = mode !== 'seat'; $('#views').style.visibility = mode === 'seat' ? 'hidden' : '';
+  $('#hint').textContent = mode === 'seat' ? 'You are sitting here. Drag to look around · arrows move you · click seats in view to pick' : 'Drag to turn · scroll to zoom · click a seat · double-click to sit there';
+  const p = $('#prev'); if (mode === 'seat'){ p.hidden = true; } 
+}
+function onSeatHover(seat, mx, my){
+  const tip = $('#tip'), prev = $('#prev'); if (!tip) return;
+  if (!seat){ tip.hidden = true; if (VIEW.mode === 'orbit') prev.hidden = true; return; }
+  const k = VIEW.state[seat.i], m = VIEW.match, c = CATS[seat.cat];
+  const label = {free:'Free', sold:'Taken', hold:'Held by another fan', mine:'Held for you', closed:'Not on sale'}[k];
+  tip.innerHTML = `<b>${seatName(seat)}</b>${seatDetail(seat)}<br><span style="color:${c.color}">${c.name}</span> · ${money(catPrice(m, seat.cat))} · ${VIEW.sel.has(seat.id) ? 'Your pick' : label}`;
+  const stage = $('#stage'); tip.hidden = false; tip.style.left = Math.max(110, Math.min(stage.clientWidth - 110, mx)) + 'px'; tip.style.top = Math.max(70, my) + 'px';
+  if (VIEW.mode === 'orbit'){ prev.hidden = false; $('#prevT').textContent = 'Your view from ' + seatName(seat); if (VIEW._pv !== seat.id){ VIEW._pv = seat.id; cancelAnimationFrame(VIEW._pr); VIEW._pr = requestAnimationFrame(() => renderPreviewTo($('#prevCv'), VIEW, seat)); } }
+}
+function onSeatPick(seat){
+  if (VIEW.locked){ toast('Your seats are on hold. Pay now or release them to change your pick.', 'warn'); return; }
+  const k = VIEW.state[seat.i];
+  if (k !== 'free'){ toast('Seat not available. Pick another seat.', 'bad'); return; }
+  if (VIEW.sel.has(seat.id)) VIEW.sel.delete(seat.id);
+  else { if (VIEW.sel.size >= MAX_TICKETS){ toast(`Maximum ${MAX_TICKETS} tickets per booking.`, 'warn'); return; } VIEW.sel.add(seat.id); }
+  VIEW.invalidate(); paintCart();
+}
+function paintLegend(){
+  const c = VIEW.counts(), m = VIEW.match;
+  $('#legend').innerHTML = CATS.map(k => { const closed = S.catOpen[m.id] && S.catOpen[m.id][k.id] === false;
+    return `<div class="cat"><i style="background:${k.color}"></i><div><b>${k.name}</b><small>${k.note}</small>${!closed && c[k.id].free === 0 ? `<button class="btn sm" data-w="${k.id}" style="margin-top:6px">Join waiting list</button>` : ''}</div><div style="text-align:right"><b class="price" style="font-size:18px">${money(catPrice(m, k.id))}</b><small>${closed ? 'Not on sale' : c[k.id].free + ' free'}</small></div></div>`; }).join('');
+  $$('[data-w]').forEach(b => b.onclick = () => joinWaitModal(m.id));
+}
+function paintCart(){
+  const m = VIEW.match, el = $('#cart'), seats = VIEW.selectedSeats(), total = seats.reduce((a, s) => a + catPrice(m, s.cat), 0);
+  const hold = S.bookings.find(b => b.userId === S.session && b.matchId === m.id && activeHold(b));
+  el.innerHTML = `<h3 style="margin-bottom:10px">Your seats <span class="muted" style="font-family:var(--body);font-size:14px">${seats.length}/${MAX_TICKETS}</span></h3>
+    ${seats.length ? `<div class="sel">${seats.map(s => `<div class="s"><div><b>${seatName(s)}</b><small>${seatDetail(s)} · ${CATS[s.cat].name}</small></div><div style="display:flex;gap:8px;align-items:center"><b class="mono" style="font-size:14px">${money(catPrice(m, s.cat))}</b>${hold ? '' : `<button class="btn sm" data-rm="${s.id}" aria-label="Remove seat">✕</button><button class="btn sm" data-look="${s.id}" aria-label="View from this seat">👁</button>`}</div></div>`).join('')}</div>`
+    : `<p class="muted">Click a free seat in the stadium. Double-click, or use “Sit and look”, to see the game from where you would sit.</p>`}
+    <div class="total" style="margin:14px 0"><span class="muted">Total</span><b>${money(total)}</b></div>
+    ${hold ? `<div class="timer"><span>Seats held for you</span><span class="t" id="clock">10:00</span></div><div class="row" style="margin-top:12px"><button class="btn danger" id="rel">Release</button><button class="btn gold" id="pay" style="flex:1">Continue to payment</button></div>`
+    : `<button class="btn gold" id="resv" style="width:100%" ${seats.length ? '' : 'disabled'}>Reserve seats for 10 minutes</button><p class="muted" style="font-size:12px;margin-top:8px">Up to ${MAX_TICKETS} tickets per booking. Seats are held while you pay.</p>`}`;
+  $$('[data-rm]').forEach(b => b.onclick = () => { VIEW.sel.delete(b.dataset.rm); VIEW.invalidate(); paintCart(); });
+  $$('[data-look]').forEach(b => b.onclick = () => VIEW.sitAt(VIEW.M.byId[b.dataset.look]));
+  const r = $('#resv'); if (r) r.onclick = reserve; const p = $('#pay'); if (p) p.onclick = () => { R.bookingId = hold.id; go('checkout'); };
+  const rl = $('#rel'); if (rl) rl.onclick = () => { hold.status = 'released'; VIEW.sel.clear(); VIEW.locked = false; save(); VIEW.refreshStates(); paintLegend(); paintCart(); toast('Seats released.'); };
+}
+function reserve(){
+  const m = VIEW.match, u = me(); if (!u || u.role !== 'fan'){ toast('Log in as a fan to reserve seats.', 'bad'); return; }
+  const other = S.bookings.find(b => b.userId === u.id && activeHold(b) && b.matchId !== m.id);
+  if (other){ toast('You already hold seats for another match. Pay or release them first.', 'warn'); return; }
+  VIEW.refreshStates(); const bad = VIEW.selectedSeats().filter(s => VIEW.state[s.i] !== 'free');
+  if (bad.length){ bad.forEach(s => VIEW.sel.delete(s.id)); VIEW.invalidate(); paintCart(); paintLegend(); toast('Seat not available. It was taken a moment ago. Pick another seat.', 'bad'); return; }
+  const seats = VIEW.selectedSeats(), total = seats.reduce((a, s) => a + catPrice(m, s.cat), 0);
+  const b = {id:'BK-' + (++S.seq), userId:u.id, matchId:m.id, seats:seats.map(s => s.id), status:'held', total, createdAt:Date.now(), holdExpires:Date.now() + HOLD_MS, payment:null, tickets:[]};
+  S.bookings.push(b); save(); VIEW.locked = true; VIEW.refreshStates(); paintLegend(); paintCart(); toast('Seats held for 10 minutes.', 'ok');
+}
+function fmtClock(ms){ const s = Math.max(0, Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2, '0') + ':' + String(s%60).padStart(2, '0'); }
+function tickTimer(){
+  const hold = S.bookings.find(b => b.userId === S.session && b.status === 'held');
+  const c = $('#clock'); if (hold && c) c.textContent = fmtClock(hold.holdExpires - Date.now());
+  if (expireHolds() ){ if (VIEW){ VIEW.sel.clear(); VIEW.locked = false; VIEW.refreshStates(); paintLegend(); paintCart(); } toast('Your 10-minute hold expired. The seats were released.', 'warn'); if (R.name === 'checkout') go('seats'); }
+}
+
+/* ---------- checkout ---------- */
+function viewCheckout(){
+  const b = S.bookings.find(x => x.id === R.bookingId && x.userId === S.session); if (!b || !activeHold(b)){ go('matches'); return; }
+  const m = matchById(b.matchId), M = getStadium(); let method = 'card';
+  $('#app').innerHTML = `${stepsBar(3)}<div class="page-head"><div><h1>Payment</h1><p>Pay by card or mobile wallet. Your seats are held until the timer ends.</p></div><div class="timer" style="min-width:210px"><span>Hold ends in</span><span class="t" id="clock">${fmtClock(b.holdExpires - Date.now())}</span></div></div>
+    <div class="picker" style="grid-template-columns:minmax(0,1fr) 380px"><div class="panel"><div class="tabs" role="tablist"><button role="tab" id="mCard" aria-selected="true">Card</button><button role="tab" id="mWal" aria-selected="false">Mobile wallet</button></div>
+      <form id="pf" class="grid" style="gap:12px" novalidate><div id="pCard" class="grid" style="gap:12px">
+        <div class="field"><label for="cn">Name on card</label><input id="cn" autocomplete="cc-name" value="${esc(me().name)}"></div>
+        <div class="field"><label for="cc">Card number</label><input id="cc" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="19"></div>
+        <div class="row"><div class="field"><label for="ce">Expiry</label><input id="ce" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp"></div><div class="field"><label for="cv2">CVC</label><input id="cv2" inputmode="numeric" maxlength="4" autocomplete="cc-csc"></div></div></div>
+        <div id="pWal" class="grid" style="gap:12px" hidden><div class="field"><label for="wp">Wallet provider</label><select id="wp"><option>Vodafone Cash</option><option>Orange Cash</option><option>e&amp; money</option><option>Etisalat Cash</option></select></div>
+        <div class="field"><label for="wn">Wallet mobile number</label><input id="wn" inputmode="tel" placeholder="01XXXXXXXXX"></div></div>
+        <p id="perr" class="pill bad" hidden style="border-radius:6px;text-transform:none;letter-spacing:0;font-size:13px;padding:8px 10px"></p>
+        <button class="btn gold" id="paybtn" type="submit">Pay ${money(b.total)}</button>
+        <p class="muted" style="font-size:12px">Card details go straight to the payment gateway and are not stored by Tazkara. Demo: a card or wallet number ending in 0000 fails so you can try the retry flow.</p></form></div>
+      <aside class="panel"><h3 style="margin-bottom:10px">${esc(matchTitle(m))}</h3><p class="muted" style="margin-bottom:12px">${fmtDT(m.kick)} · ${esc(STADIUM[m.stadium].name)}</p>
+      <div class="sel">${b.seats.map(id => { const s = M.byId[id]; return `<div class="s"><div><b>${seatName(s)}</b><small>${seatDetail(s)} · ${CATS[s.cat].name}</small></div><b class="mono" style="font-size:14px">${money(catPrice(m, s.cat))}</b></div>`; }).join('')}</div>
+      <div class="total" style="margin-top:14px"><span class="muted">Total</span><b>${money(b.total)}</b></div><button class="btn" id="bk" style="width:100%;margin-top:12px">← Back to seats</button></aside></div>`;
+  $('#bk').onclick = () => { R.matchId = m.id; go('seats'); };
+  const sw = k => { method = k; $('#mCard').setAttribute('aria-selected', k === 'card'); $('#mWal').setAttribute('aria-selected', k === 'wallet'); $('#pCard').hidden = k !== 'card'; $('#pWal').hidden = k !== 'wallet'; };
+  $('#mCard').onclick = () => sw('card'); $('#mWal').onclick = () => sw('wallet');
+  $('#cc').oninput = e => e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+  $('#ce').oninput = e => { let v = e.target.value.replace(/\D/g, '').slice(0, 4); if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2); e.target.value = v; };
+  const iv = setInterval(tickTimer, 1000); CLEAN.push(() => clearInterval(iv));
+  $('#pf').onsubmit = e => { e.preventDefault(); const err = $('#perr'), bad = t => { err.textContent = t; err.hidden = false; };
+    let ref4 = '';
+    if (method === 'card'){ const n = $('#cc').value.replace(/\s/g, ''); if (!$('#cn').value.trim()) return bad('Enter the name on the card.'); if (n.length !== 16) return bad('Enter the 16-digit card number.'); if (!/^(0[1-9]|1[0-2])\/\d\d$/.test($('#ce').value)) return bad('Enter the expiry as MM/YY.'); if ($('#cv2').value.length < 3) return bad('Enter the 3-digit CVC.'); ref4 = n.slice(-4); }
+    else { const n = $('#wn').value.replace(/\s/g, ''); if (!/^01\d{9}$/.test(n)) return bad('Enter an 11-digit Egyptian mobile number starting with 01.'); ref4 = n.slice(-4); }
+    err.hidden = true; const btn = $('#paybtn'); btn.disabled = true; btn.textContent = 'Contacting payment gateway…';
+    setTimeout(() => {
+      if (!activeHold(b)){ toast('Your hold expired before payment finished.', 'bad'); go('matches'); return; }
+      if (ref4 === '0000'){ btn.disabled = false; btn.textContent = `Pay ${money(b.total)}`; bad('Payment was declined. Check the details or try the other method. Your seats stay held until the timer ends.'); audit(`Payment failed for ${b.id}`); save(); return; }
+      b.status = 'confirmed'; b.payment = {method, ref:'GW-' + Math.floor(hash01(b.id + Date.now()) * 1e8), paidAt:Date.now(), last4:ref4};
+      b.tickets = b.seats.map((sid, i) => ({id:b.id + '-T' + (i + 1), code:'TZK-' + Math.floor(hash01(b.id + sid + i) * 1e9).toString(36).toUpperCase().padStart(6, '0') + '-' + (i + 1), seatId:sid, status:'valid'}));
+      notify(S.session, 'SMS', `Tazkara: booking ${b.id} confirmed for ${matchTitle(m)}. ${b.tickets.length} QR ticket(s) in My Tickets.`);
+      notify(S.session, 'Email', `Booking confirmation ${b.id}. ${money(b.total)} paid by ${method}. Reference ${b.payment.ref}.`);
+      audit(`Payment confirmed for ${b.id} (${method})`); save(); R.bookingId = b.id; go('done'); }, 1300);
+  };
+}
+function viewDone(){
+  const b = S.bookings.find(x => x.id === R.bookingId); if (!b){ go('tickets'); return; }
+  $('#app').innerHTML = `${stepsBar(4)}<div class="panel" style="text-align:center;padding:34px 18px;margin-bottom:20px"><div class="pill ok" style="font-size:13px">Booking confirmed</div><h1 style="margin:12px 0 6px">You’re in. See you in the stands.</h1><p class="muted">We sent a confirmation by SMS and email. Show a QR code at the gate on your phone.</p><button class="btn gold" id="go" style="margin-top:16px">Open My Tickets</button></div>`;
+  $('#go').onclick = () => go('tickets');
+}
+
+/* ---------- my tickets ---------- */
+function viewTickets(){
+  const list = S.bookings.filter(b => b.userId === S.session && ['confirmed', 'cancel_requested', 'cancelled', 'held'].includes(b.status) && (b.status !== 'held' || activeHold(b))).sort((a, b) => matchById(a.matchId).kick - matchById(b.matchId).kick);
+  const M = getStadium();
+  $('#app').innerHTML = `<div class="page-head"><div><h1>My tickets</h1><p>Show the QR code at the gate. Each ticket works once.</p></div></div>` + (list.length ? list.map(b => {
+    const m = matchById(b.matchId), h = TEAM[m.home], a = TEAM[m.away], can = m.kick - Date.now() > CANCEL_BEFORE_MS;
+    const st = {confirmed:['ok', 'Confirmed'], cancel_requested:['warn', 'Refund requested'], cancelled:['bad', 'Cancelled'], held:['warn', 'Awaiting payment']}[b.status];
+    return `<section style="margin-bottom:26px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px"><div style="display:flex;gap:10px;align-items:center">${crest(h)}${crest(a)}<div><h3>${esc(matchTitle(m))}</h3><span class="muted" style="font-size:13px">${fmtDT(m.kick)} · ${esc(STADIUM[m.stadium].name)} · ${b.id}</span></div></div>
+      <div style="display:flex;gap:8px;align-items:center"><span class="pill ${st[0]}">${st[1]}</span>${b.status === 'confirmed' ? `<button class="btn sm danger" data-c="${b.id}" ${can ? '' : 'data-late="1"'}>Cancel booking</button>` : ''}${b.status === 'held' ? `<button class="btn sm gold" data-p="${b.id}">Pay now</button>` : ''}</div></div>
+      ${b.status === 'held' ? `<div class="empty">Seats are held. Complete payment before the timer ends.</div>` : `<div class="grid g2">${b.tickets.map(t => { const s = M.byId[t.seatId]; const ts = {valid:['ok', 'Valid'], used:['info', 'Used'], pending_cancel:['warn', 'Cancellation pending'], cancelled:['bad', 'Cancelled']}[t.status];
+        return `<div class="ticket ${t.status === 'used' ? 'used' : t.status === 'cancelled' ? 'cancelled' : ''}"><div class="main"><div style="display:flex;justify-content:space-between;gap:8px"><span class="pill ${ts[0]}">${ts[1]}</span><span class="pill">${CATS[s.cat].name}</span></div>
+          <div><b style="font-family:var(--display);font-size:24px;text-transform:uppercase;line-height:1.05">${seatName(s)}</b><div class="muted">${seatDetail(s)}</div></div>
+          <div class="kv"><div><small>Kick-off</small><b>${fmtTime(m.kick)}</b></div><div><small>Gate opens</small><b>${fmtTime(m.kick - 2*HOUR)}</b></div></div></div>
+          <div class="stub"><canvas data-qr="${t.code}" aria-label="QR code for ${t.code}"></canvas><span class="mono" style="font-size:11px">${t.code}</span></div></div>`; }).join('')}</div>`}</section>`; }).join('')
+    : `<div class="empty"><b>No tickets yet.</b><br>Choose a match and pick your seats.<br><button class="btn gold" id="fm" style="margin-top:14px">Find matches</button></div>`);
+  $$('canvas[data-qr]').forEach(c => drawQR(c, c.dataset.qr));
+  const fm = $('#fm'); if (fm) fm.onclick = () => go('matches');
+  $$('[data-p]').forEach(b => b.onclick = () => { R.bookingId = b.dataset.p; go('checkout'); });
+  $$('[data-c]').forEach(b => b.onclick = () => cancelModal(b.dataset.c, !!b.dataset.late));
+}
+function cancelModal(id, late){
+  const b = S.bookings.find(x => x.id === id), m = matchById(b.matchId);
+  if (late){ openModal(`<h2>Cancellation closed</h2><p>Bookings can be cancelled only more than <b>48 hours</b> before kick-off. ${esc(matchTitle(m))} starts ${fmtDT(m.kick)}, so this booking can’t be cancelled now.</p><div class="row" style="justify-content:flex-end"><button class="btn gold" id="mx">Understood</button></div>`); $('#mx').onclick = closeModal; return; }
+  openModal(`<h2>Cancel this booking?</h2><p class="muted">You’ll ask for a refund of <b style="color:var(--fg)">${money(b.total)}</b>. An admin reviews every request. Your tickets stay inactive while it is pending.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="mx">Keep booking</button><button class="btn danger" id="mok">Request cancellation and refund</button></div>`);
+  $('#mx').onclick = closeModal;
+  $('#mok').onclick = () => { b.status = 'cancel_requested'; b.tickets.forEach(t => t.status = 'pending_cancel'); S.refunds.push({id:nextId('RF-'), bookingId:b.id, userId:b.userId, amount:b.total, status:'pending', requestedAt:Date.now(), reviewer:null, decisionAt:null});
+    audit(`Cancellation requested for ${b.id}`); notify(b.userId, 'Email', `Cancellation request for ${b.id} received. An admin will review your refund.`); save(); closeModal(); toast('Refund request sent to the admin team.', 'ok'); viewTickets(); };
+}
+/* ===== ADMIN + GATE VIEWS ===== */
+function matchFormModal(m){
+  const isNew = !m, d = m ? new Date(m.kick) : new Date(Date.now() + 9*DAY), local = new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0, 16);
+  const v = m || {home:'ahly', away:'zamalek', stadium:'cairo', mult:1, status:'active'}; const open = (S.catOpen[v.id] || {});
+  openModal(`<h2>${isNew ? 'New match' : 'Edit match'}</h2>
+    <div class="row"><div class="field"><label for="mh">Home team</label><select id="mh">${TEAMS.map(t => `<option value="${t.id}" ${v.home === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div>
+    <div class="field"><label for="ma">Away team</label><select id="ma">${TEAMS.map(t => `<option value="${t.id}" ${v.away === t.id ? 'selected' : ''}>${t.name}</option>`).join('')}</select></div></div>
+    <div class="row"><div class="field"><label for="ms">Stadium</label><select id="ms">${STADIUMS.map(s => `<option value="${s.id}" ${v.stadium === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div>
+    <div class="field"><label for="mk">Kick-off</label><input id="mk" type="datetime-local" value="${local}"></div></div>
+    <div class="field"><label for="mm">Price multiplier (derbies and big games cost more)</label><input id="mm" type="number" step=".1" min=".5" max="3" value="${v.mult}"></div>
+    <div><div class="muted" style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:6px">Categories open for sale</div><div class="row">${CATS.map(c => `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" style="width:auto" data-co="${c.id}" ${open[c.id] === false ? '' : 'checked'}>${c.name}</label>`).join('')}</div></div>
+    <p id="merr" class="pill bad" hidden style="border-radius:6px;text-transform:none;letter-spacing:0;font-size:13px;padding:8px 10px"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="mx">Cancel</button><button class="btn gold" id="mok">${isNew ? 'Create match' : 'Save changes'}</button></div>`);
+  $('#mh').onchange = () => { if (isNew) $('#ms').value = TEAM[$('#mh').value].home; };
+  $('#mx').onclick = closeModal;
+  $('#mok').onclick = () => {
+    const f = {home:$('#mh').value, away:$('#ma').value, stadium:$('#ms').value, kick:new Date($('#mk').value).getTime(), mult:parseFloat($('#mm').value)}, err = $('#merr'), bad = t => { err.textContent = t; err.hidden = false; };
+    if (f.home === f.away) return bad('Home and away teams must be different.');
+    if (!f.kick || f.kick < Date.now()) return bad('Choose a kick-off time in the future.');
+    if (!(f.mult >= .5 && f.mult <= 3)) return bad('Price multiplier must be between 0.5 and 3.');
+    const clash = S.matches.find(x => x.id !== (m && m.id) && x.status === 'active' && x.stadium === f.stadium && Math.abs(x.kick - f.kick) < 3*HOUR);
+    if (clash) return bad(`${STADIUM[f.stadium].name} already hosts ${matchTitle(clash)} at ${fmtDT(clash.kick)}. Leave 3 hours between matches.`);
+    const co = {}; $$('[data-co]').forEach(c => co[c.dataset.co] = c.checked);
+    if (isNew){ const nm = {id:nextId('m'), ...f, heat:.2, status:'active'}; S.matches.push(nm); S.catOpen[nm.id] = co; audit(`Match created: ${matchTitle(nm)}`); }
+    else { Object.assign(m, f); S.catOpen[m.id] = co; audit(`Match updated: ${matchTitle(m)}`); }
+    save(); closeModal(); toast(isNew ? 'Match created. Fans can book it now.' : 'Match updated.', 'ok'); viewAdmMatches(); };
+}
+function viewAdmMatches(){
+  const list = [...S.matches].sort((a, b) => a.kick - b.kick);
+  $('#app').innerHTML = `<div class="page-head"><div><h1>Matches</h1><p>Create fixtures, set the price level and choose which stand categories are on sale.</p></div><button class="btn gold" id="nm">+ New match</button></div>
+    <div class="panel tablewrap"><table><thead><tr><th>Fixture</th><th>Kick-off</th><th>Stadium</th><th>Price ×</th><th>Status</th><th></th></tr></thead><tbody>${list.map(m => `<tr><td><b>${esc(matchTitle(m))}</b></td><td>${fmtDT(m.kick)}</td><td>${esc(STADIUM[m.stadium].name)}</td><td class="mono">${m.mult.toFixed(1)}</td>
+      <td><span class="pill ${m.status === 'active' ? 'ok' : ''}">${m.status === 'active' ? 'On sale' : 'Deactivated'}</span></td><td style="text-align:right;white-space:nowrap"><button class="btn sm" data-e="${m.id}">Edit</button> <button class="btn sm" data-r="${m.id}">Send reminders</button> <button class="btn sm ${m.status === 'active' ? 'danger' : ''}" data-t="${m.id}">${m.status === 'active' ? 'Deactivate' : 'Activate'}</button></td></tr>`).join('')}</tbody></table></div>`;
+  $('#nm').onclick = () => matchFormModal(null);
+  $$('[data-e]').forEach(b => b.onclick = () => matchFormModal(matchById(b.dataset.e)));
+  $$('[data-t]').forEach(b => b.onclick = () => { const m = matchById(b.dataset.t); m.status = m.status === 'active' ? 'inactive' : 'active'; audit(`Match ${m.status === 'active' ? 'activated' : 'deactivated'}: ${matchTitle(m)}`); save(); viewAdmMatches(); toast(m.status === 'active' ? 'Match is on sale.' : 'Match deactivated. It is hidden from fans.'); });
+  $$('[data-r]').forEach(b => b.onclick = () => { const m = matchById(b.dataset.r); const users = new Set(S.bookings.filter(x => x.matchId === m.id && x.status === 'confirmed').map(x => x.userId));
+    users.forEach(u => notify(u, 'SMS', `Reminder: ${matchTitle(m)} kicks off ${fmtDT(m.kick)}. Gates open at ${fmtTime(m.kick - 2*HOUR)}.`)); audit(`Reminders sent for ${matchTitle(m)} (${users.size} fans)`); save(); toast(`Reminder sent to ${users.size} fan${users.size === 1 ? '' : 's'} by SMS.`, 'ok'); });
+}
+function viewAdmPrices(){
+  const M = getStadium();
+  $('#app').innerHTML = `<div class="page-head"><div><h1>Stadiums &amp; prices</h1><p>Base price for each seat category. A match’s price multiplier is applied on top.</p></div></div>
+  <div class="grid g2">${STADIUMS.map(s => `<div class="panel"><h3 style="margin-bottom:12px">${esc(s.name)} <span class="muted" style="font-family:var(--body);font-size:14px">· ${s.city}</span></h3>
+    <div class="grid" style="gap:10px">${CATS.map(c => `<div style="display:grid;grid-template-columns:14px 1fr 120px;gap:10px;align-items:center"><i style="width:14px;height:14px;border-radius:3px;background:${c.color}"></i><div><b>${c.name}</b><div class="muted" style="font-size:12px">${M.catCount[c.id].toLocaleString()} seats in the 3D model</div></div><input type="number" min="0" step="10" data-p="${s.id}:${c.id}" value="${S.basePrices[s.id][c.id]}" aria-label="${c.name} price at ${s.name}"></div>`).join('')}</div>
+    <button class="btn gold" style="margin-top:14px" data-save="${s.id}">Save prices</button></div>`).join('')}</div>`;
+  $$('[data-save]').forEach(b => b.onclick = () => { const sid = b.dataset.save; let ok = true; const vals = CATS.map(c => { const v = parseInt($(`[data-p="${sid}:${c.id}"]`).value, 10); if (!(v >= 0)) ok = false; return v; });
+    if (!ok){ toast('Enter a valid price for every category.', 'bad'); return; } S.basePrices[sid] = vals; audit(`Prices updated for ${STADIUM[sid].name}`); save(); toast('Prices saved.', 'ok'); });
+}
+function viewAdmAccounts(){
+  $('#app').innerHTML = `<div class="page-head"><div><h1>Accounts</h1><p>Block an account to stop it logging in or booking. You can unblock it any time.</p></div></div>
+  <div class="panel tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Teams</th><th>Status</th><th></th></tr></thead><tbody>${S.users.map(u => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td><span class="pill">${u.role === 'gate' ? 'Gate staff' : u.role}</span></td><td>${u.teams.map(t => TEAM[t].short).join(', ') || '<span class="muted">none</span>'}</td>
+    <td><span class="pill ${u.status === 'active' ? 'ok' : 'bad'}">${u.status}</span></td><td style="text-align:right">${u.id === S.session ? '<span class="muted">You</span>' : `<button class="btn sm ${u.status === 'active' ? 'danger' : ''}" data-b="${u.id}">${u.status === 'active' ? 'Block' : 'Unblock'}</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+  $$('[data-b]').forEach(b => b.onclick = () => { const u = userById(b.dataset.b); u.status = u.status === 'active' ? 'blocked' : 'active'; audit(`Account ${u.status}: ${u.email}`); save(); viewAdmAccounts(); toast(`${u.name} is now ${u.status}.`, u.status === 'blocked' ? 'warn' : 'ok'); });
+}
+function viewAdmRefunds(){
+  const rows = [...S.refunds].sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1) || b.requestedAt - a.requestedAt);
+  $('#app').innerHTML = `<div class="page-head"><div><h1>Refund requests</h1><p>Approving a refund returns the money, cancels the tickets and puts the seats back on sale.</p></div></div>` + (rows.length ? `<div class="panel tablewrap"><table><thead><tr><th>Booking</th><th>Fan</th><th>Match</th><th>Amount</th><th>Requested</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r => { const b = S.bookings.find(x => x.id === r.bookingId), m = matchById(b.matchId);
+    return `<tr><td class="mono">${b.id}</td><td>${esc(userById(r.userId).name)}</td><td>${esc(matchTitle(m))}<div class="muted" style="font-size:12px">${fmtDT(m.kick)}</div></td><td class="mono">${money(r.amount)}</td><td>${fmtDT(r.requestedAt)}</td><td><span class="pill ${r.status === 'pending' ? 'warn' : r.status === 'approved' ? 'ok' : 'bad'}">${r.status}</span></td>
+    <td style="text-align:right;white-space:nowrap">${r.status === 'pending' ? `<button class="btn sm gold" data-a="${r.id}">Approve</button> <button class="btn sm danger" data-x="${r.id}">Reject</button>` : `<span class="muted" style="font-size:12px">${esc(r.reviewer || '')}</span>`}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="empty">No refund requests.</div>`);
+  const decide = (id, ok) => { const r = S.refunds.find(x => x.id === id), b = S.bookings.find(x => x.id === r.bookingId), m = matchById(b.matchId);
+    r.status = ok ? 'approved' : 'rejected'; r.reviewer = me().name; r.decisionAt = Date.now();
+    if (ok){ b.status = 'cancelled'; b.tickets.forEach(t => t.status = 'cancelled'); S.releasedSeats[m.id] = [...(S.releasedSeats[m.id] || []), ...b.seats];
+      S.waitlist.filter(w => w.matchId === m.id && w.status === 'waiting').forEach(w => { w.status = 'notified'; notify(w.userId, 'SMS', `Good news: seats opened up for ${matchTitle(m)}. Book now before they go.`); });
+      notify(r.userId, 'Email', `Your refund of ${money(r.amount)} for ${b.id} was approved.`); }
+    else { b.status = 'confirmed'; b.tickets.forEach(t => t.status = 'valid'); notify(r.userId, 'Email', `Your refund request for ${b.id} was rejected. Your tickets remain valid.`); }
+    audit(`Refund ${r.status} for ${b.id} (${money(r.amount)})`); save(); viewAdmRefunds(); toast(ok ? 'Refund approved. Seats released.' : 'Refund rejected. Fan informed.', ok ? 'ok' : 'warn'); };
+  $$('[data-a]').forEach(b => b.onclick = () => decide(b.dataset.a, true)); $$('[data-x]').forEach(b => b.onclick = () => decide(b.dataset.x, false));
+}
+function viewAdmAudit(){
+  const a = S.audit || [], sc = S.scans;
+  $('#app').innerHTML = `<div class="page-head"><div><h1>Audit log</h1><p>Payments, refund decisions, blocked accounts and every ticket scan are recorded.</p></div></div>
+  <div class="grid g2"><div class="panel"><h3 style="margin-bottom:10px">Actions</h3>${a.length ? `<div class="grid" style="gap:6px">${a.slice(0, 40).map(x => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px"><span>${esc(x.text)}<br><span class="muted" style="font-size:12px">${esc(x.who)}</span></span><span class="muted mono" style="font-size:12px;white-space:nowrap">${fmtTime(x.at)}</span></div>`).join('')}</div>` : '<p class="muted">Nothing recorded yet.</p>'}</div>
+  <div class="panel"><h3 style="margin-bottom:10px">Ticket scans</h3>${sc.length ? `<div class="grid" style="gap:6px">${sc.slice(0, 40).map(x => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:6px"><span class="mono" style="font-size:13px">${esc(x.code)}</span><span class="pill ${x.result === 'VALID' ? 'ok' : 'bad'}">${x.result}</span></div>`).join('')}</div>` : '<p class="muted">No scans yet.</p>'}</div></div>`;
+}
+/* ---------- gate staff ---------- */
+let GATE = {match:null, last:null};
+function viewGate(){
+  const matches = S.matches.filter(m => m.status === 'active' && m.kick - Date.now() < 3*DAY).sort((a, b) => a.kick - b.kick); if (!GATE.match || !matchById(GATE.match)) GATE.match = (matches[0] || S.matches[0]).id;
+  const M = getStadium();
+  $('#app').innerHTML = `<div class="page-head"><div><h1>Gate scanner</h1><p>Scan the QR code on the fan’s phone. A ticket is accepted once, for the right match.</p></div><div class="field" style="min-width:260px"><label for="gm">Match at this gate</label><select id="gm">${S.matches.filter(m => m.status === 'active').map(m => `<option value="${m.id}" ${m.id === GATE.match ? 'selected' : ''}>${esc(matchTitle(m))} · ${fmtDate(m.kick)}</option>`).join('')}</select></div></div>
+    <div class="picker" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="side"><div class="scanbox"><span class="muted">Point the camera at the ticket QR code</span></div>
+      <form id="sf" class="row"><div class="field"><label for="sc">Ticket code</label><input id="sc" class="mono" placeholder="TZK-XXXXXX-1" autocomplete="off"></div><button class="btn gold" type="submit">Validate</button></form>
+      <div class="panel"><h3 style="margin-bottom:8px">Fans in the queue (tap to scan)</h3><div id="queue" class="grid" style="gap:8px"></div></div></div>
+      <div class="side"><div id="res" class="result"><p class="muted">Result appears here</p></div><div class="panel"><h3 style="margin-bottom:8px">Recent scans</h3><div id="recent" class="grid" style="gap:6px"></div></div></div></div>`;
+  const q = () => { const m = matchById(GATE.match), tix = S.bookings.filter(b => b.matchId === m.id && ['confirmed', 'cancel_requested', 'cancelled'].includes(b.status)).flatMap(b => b.tickets.map(t => ({t, b})));
+    $('#queue').innerHTML = tix.length ? tix.map(({t, b}) => { const s = M.byId[t.seatId]; return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${esc(userById(b.userId).name)}</b><div class="muted mono" style="font-size:12px">${t.code}</div></div><button class="btn sm" data-s="${t.code}">Scan</button></div>`; }).join('') : '<p class="muted">No tickets sold for this match yet.</p>';
+    $$('[data-s]').forEach(x => x.onclick = () => validate(x.dataset.s)); };
+  const recent = () => { $('#recent').innerHTML = S.scans.length ? S.scans.slice(0, 6).map(x => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><span class="mono">${esc(x.code)}</span><span class="pill ${x.result === 'VALID' ? 'ok' : 'bad'}">${x.result}</span></div>`).join('') : '<p class="muted">No scans yet.</p>'; };
+  function validate(code){
+    code = code.trim().toUpperCase(); let tk = null, bk = null; S.bookings.forEach(b => b.tickets.forEach(t => { if (t.code === code){ tk = t; bk = b; } }));
+    const box = $('#res'); const show = (cls, head, body, result) => { box.className = 'result ' + cls; box.innerHTML = `<h2>${head}</h2><p style="margin-top:8px;color:var(--fg)">${body}</p>`; S.scans.unshift({code, result, at:Date.now(), staff:me().name}); save(); recent(); };
+    if (!tk) return show('bad', 'INVALID', 'Unknown ticket. Do not admit.', 'INVALID');
+    const m = matchById(bk.matchId), s = M.byId[tk.seatId], owner = userById(bk.userId).name;
+    if (bk.matchId !== GATE.match) return show('bad', 'WRONG MATCH', `This ticket is for ${esc(matchTitle(m))}, ${fmtDT(m.kick)}.`, 'INVALID');
+    if (tk.status === 'cancelled' || bk.status === 'cancelled') return show('bad', 'CANCELLED', 'This booking was cancelled and refunded.', 'CANCELLED');
+    if (tk.status === 'pending_cancel') return show('bad', 'ON HOLD', 'A cancellation is pending for this booking. Do not admit.', 'CANCELLED');
+    if (bk.status !== 'confirmed') return show('bad', 'NOT PAID', 'This booking is not confirmed.', 'INVALID');
+    if (tk.status === 'used') return show('warn', 'ALREADY USED', `Scanned at ${fmtTime(tk.usedAt)}. Do not admit a second time.`, 'USED');
+    tk.status = 'used'; tk.usedAt = Date.now(); audit(`Ticket ${code} scanned`);
+    show('ok', 'VALID', `${esc(owner)}<br><b>${seatName(s)}</b> · ${seatDetail(s)}<br>${esc(matchTitle(m))}`, 'VALID'); q();
+  }
+  $('#gm').onchange = e => { GATE.match = e.target.value; q(); };
+  $('#sf').onsubmit = e => { e.preventDefault(); if ($('#sc').value.trim()) validate($('#sc').value); $('#sc').value = ''; $('#sc').focus(); };
+  q(); recent();
+}
+/* ===== ROUTER, SHELL, BOOT ===== */
+const R = {name:'auth', params:{}, matchId:null, bookingId:null};
+let CLEAN = [];
+const ROUTES = {
+  auth:{fn:viewAuth, roles:null}, teams:{fn:viewTeams, roles:['fan']}, matches:{fn:viewMatches, roles:['fan']}, seats:{fn:viewSeats, roles:['fan']}, checkout:{fn:viewCheckout, roles:['fan']}, done:{fn:viewDone, roles:['fan']},
+  tickets:{fn:viewTickets, roles:['fan']}, waiting:{fn:viewWait, roles:['fan']},
+  admMatches:{fn:viewAdmMatches, roles:['admin']}, admPrices:{fn:viewAdmPrices, roles:['admin']}, admAccounts:{fn:viewAdmAccounts, roles:['admin']}, admRefunds:{fn:viewAdmRefunds, roles:['admin']}, admAudit:{fn:viewAdmAudit, roles:['admin']},
+  gate:{fn:viewGate, roles:['gate']}
+};
+const NAV = {
+  fan:[['matches', 'Matches'], ['teams', 'My teams'], ['tickets', 'My tickets'], ['waiting', 'Waiting list']],
+  admin:[['admMatches', 'Matches'], ['admPrices', 'Stadiums & prices'], ['admAccounts', 'Accounts'], ['admRefunds', 'Refunds'], ['admAudit', 'Audit log']],
+  gate:[['gate', 'Scan tickets']]
+};
+function go(name, params){
+  const u = me(); let r = ROUTES[name];
+  if (!u && name !== 'auth') name = 'auth', r = ROUTES.auth;
+  else if (u && r.roles && !r.roles.includes(u.role)){ toast('You do not have access to that page.', 'bad'); name = NAV[u.role][0][0]; r = ROUTES[name]; }
+  if (u && name === 'auth') name = NAV[u.role][0][0], r = ROUTES[name];
+  CLEAN.forEach(f => { try { f(); } catch(e){} }); CLEAN = []; closeModal();
+  R.name = name; if (params) R.params = params; if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  expireHolds(); paintShell(); r.fn(); window.scrollTo(0, 0);
+}
+function paintShell(){
+  const u = me(), nav = $('#nav'), who = $('#who');
+  nav.innerHTML = u ? NAV[u.role].map(([k, l]) => `<button data-go="${k}" ${R.name === k || (k === 'matches' && ['seats', 'checkout', 'done'].includes(R.name)) ? 'aria-current="page"' : ''}>${l}</button>`).join('') : '';
+  $$('[data-go]', nav).forEach(b => b.onclick = () => go(b.dataset.go, {}));
+  if (!u){ who.innerHTML = ''; return; }
+  const unseen = S.notes.filter(n => n.userId === u.id && !n.seen).length;
+  who.innerHTML = `<button class="btn sm" id="bell" aria-label="Messages" aria-expanded="false">✉ ${unseen ? `<span class="pill warn">${unseen}</span>` : ''}</button><span class="nm">${esc(u.name)}</span><span class="role">${u.role === 'gate' ? 'Gate staff' : u.role}</span><button class="btn sm" id="out">Log out</button>`;
+  $('#out').onclick = () => { S.session = null; save(); toast('Logged out.'); go('auth'); };
+  $('#bell').onclick = e => { const ex = $('.notes'); if (ex){ ex.remove(); return; } const list = S.notes.filter(n => n.userId === u.id).slice(0, 12); list.forEach(n => n.seen = true); save();
+    const p = document.createElement('div'); p.className = 'notes'; p.innerHTML = `<b style="font-family:var(--display);font-size:18px;text-transform:uppercase">SMS &amp; email</b>` + (list.length ? list.map(n => `<div class="n"><span class="pill ${n.channel === 'SMS' ? 'info' : ''}">${n.channel}</span> <span class="muted" style="font-size:12px">${fmtTime(n.at)}</span><br>${esc(n.text)}</div>`).join('') : '<p class="muted">No messages yet.</p>');
+    who.appendChild(p); e.currentTarget.innerHTML = '✉'; };
+}
+function toast(msg, kind = ''){
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), 4200);
+}
+function openModal(html){
+  $('#modal').innerHTML = `<div class="scrim" id="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  $('#scrim').addEventListener('mousedown', e => { if (e.target.id === 'scrim') closeModal(); });
+  const f = $('#modal input,#modal select,#modal button'); f && f.focus();
+}
+function closeModal(){ $('#modal').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('click', e => { if (!e.target.closest('#who')){ const n = $('.notes'); n && n.remove(); } });
+$('#brand').onclick = () => go(me() ? NAV[me().role][0][0] : 'auth', {});
+window.addEventListener('hashchange', () => { const n = location.hash.slice(1); if (n && n !== R.name && ROUTES[n]) go(n); });
+(function boot(){
+  load(); if (!S.bookings.length && !S.refunds.length) { seedBookings(); save(); }
+  const h = location.hash.slice(1); go(me() ? (ROUTES[h] ? h : NAV[me().role][0][0]) : 'auth');
+  window.__tz = {S, go, R, resetAll};
+})();
+</script>
+
+</body></html>
